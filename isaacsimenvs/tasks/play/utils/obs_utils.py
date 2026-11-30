@@ -66,6 +66,65 @@ def compute_obs_dim(field_list, num_joints: int = NUM_JOINTS) -> int:
     return sum(sizes[f] for f in field_list)
 
 
+def obs_field_slices(field_list, num_joints: int = NUM_JOINTS) -> dict[str, slice]:
+    """Column slice of each field inside the stacked tensor for ``field_list``."""
+    sizes = {**OBS_FIELD_SIZES, **{f: num_joints for f in _PER_JOINT_FIELDS}}
+    out, offset = {}, 0
+    for f in field_list:
+        out[f] = slice(offset, offset + sizes[f])
+        offset += sizes[f]
+    return out
+
+
+def compute_history_dim(obs_cfg, num_joints: int = NUM_JOINTS) -> int:
+    """Extra actor-obs columns added by ``obs_cfg.history_len`` / ``history_fields``."""
+    k = int(getattr(obs_cfg, "history_len", 0))
+    if k <= 0:
+        return 0
+    missing = [f for f in obs_cfg.history_fields if f not in obs_cfg.obs_list]
+    if missing:
+        raise ValueError(f"obs.history_fields {missing} must also be in obs.obs_list")
+    return k * compute_obs_dim(obs_cfg.history_fields, num_joints)
+
+
+def append_obs_history(env, policy_tensor: torch.Tensor) -> torch.Tensor:
+    """Append the last ``history_len`` observed values of ``history_fields``.
+
+    Takes the final (noisy, delayed, clamped) base policy tensor, so the history
+    is exactly what the policy saw on previous steps. Output layout:
+    ``[base obs | f(t-1) | f(t-2) | ... | f(t-k)]`` with f = history_fields concat.
+    On the first step of an episode the buffer is filled with the current value
+    (same flush rule as the DR delay queues).
+    """
+    k = int(getattr(env.cfg.obs, "history_len", 0))
+    if k <= 0:
+        return policy_tensor
+
+    if not hasattr(env, "_obs_history_cols"):
+        slices = obs_field_slices(env.cfg.obs.obs_list, env.robot_spec.num_joints)
+        env._obs_history_cols = torch.cat(
+            [
+                torch.arange(slices[f].start, slices[f].stop, device=policy_tensor.device)
+                for f in env.cfg.obs.history_fields
+            ]
+        )
+    current = policy_tensor[:, env._obs_history_cols]  # (N, d)
+
+    hist = getattr(env, "_obs_history", None)
+    if hist is None or hist.shape != (env.num_envs, k, current.shape[1]):
+        hist = current.unsqueeze(1).expand(-1, k, -1).clone()
+    flush = _episode_start(env)
+    if flush.any():
+        hist[flush] = current[flush].unsqueeze(1).expand(-1, k, -1)
+
+    out = torch.cat([policy_tensor, hist.reshape(env.num_envs, -1)], dim=-1)
+
+    hist = torch.roll(hist, shifts=1, dims=1)
+    hist[:, 0, :] = current
+    env._obs_history = hist
+    return out
+
+
 def _stack_obs_dict(obs_dict: dict[str, torch.Tensor], field_list) -> torch.Tensor:
     """Concatenate named tensors in config order."""
     return torch.cat(
@@ -481,6 +540,9 @@ __all__ = [
     "KEYPOINT_CORNERS",
     "OBS_FIELD_SIZES",
     "compute_obs_dim",
+    "compute_history_dim",
+    "obs_field_slices",
+    "append_obs_history",
     "compute_intermediate_values",
     "build_observations",
     "build_student_observations",

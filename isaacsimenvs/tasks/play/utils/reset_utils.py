@@ -142,7 +142,8 @@ def allocate_state_buffers(env) -> None:
     env._obs_queue = torch.zeros(
         env.num_envs,
         max(1, dr.obs_delay_max),
-        env.cfg.observation_space,
+        # Base obs_list block only; frame-stacking history is appended after the delay.
+        getattr(env, "_base_obs_dim", env.cfg.observation_space),
         device=env.device,
     )
     env._action_queue = torch.zeros(

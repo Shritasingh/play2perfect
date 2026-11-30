@@ -91,8 +91,8 @@ def run_worker(args) -> int:
             num_envs=args.num_envs,
             sim_device=args.sim_device,
             sdf=False,
-            keep_dr=False,
-            extra_overrides={},
+            keep_dr=args.keep_dr,
+            extra_overrides=_parse_overrides(args.override),
         )
         env = _instantiate_env(args.task, cfg)
 
@@ -103,7 +103,7 @@ def run_worker(args) -> int:
             num_envs=args.num_envs,
             deterministic=True,
             games=10**9,
-            extra_overrides={},
+            extra_overrides=_parse_overrides(args.override),
         )
         clip_obs = float(agent_cfg["params"]["env"].get("clip_observations", _math.inf))
         clip_actions = float(agent_cfg["params"]["env"].get("clip_actions", _math.inf))
@@ -184,6 +184,17 @@ def run_worker(args) -> int:
 # ─────────────────────────────────────────────────────────────────────────────
 # Driver: one subprocess per problem, then print a summary table.
 # ─────────────────────────────────────────────────────────────────────────────
+def _parse_overrides(items) -> dict[str, str]:
+    """``["env.obs.history_len=4", "agent.params.config.x=1"]`` -> dict."""
+    out = {}
+    for item in items or []:
+        key, sep, value = item.partition("=")
+        if not sep:
+            raise ValueError(f"--override expects key=value, got {item!r}")
+        out[key.strip()] = value.strip()
+    return out
+
+
 def _resolve_checkpoint(args, problem: str) -> Path | None:
     if args.checkpoint_path:
         return Path(args.checkpoint_path)
@@ -216,6 +227,10 @@ def run_driver(args) -> int:
             "--goal-mode", args.goal_mode,
             "--retract-success-tolerance", str(args.retract_success_tolerance),
         ]
+        if args.keep_dr:
+            cmd.append("--keep-dr")
+        for item in args.override or []:
+            cmd += ["--override", item]
         if args.insertion_success_tolerance is not None:
             cmd += ["--insertion-success-tolerance", str(args.insertion_success_tolerance)]
         env = os.environ.copy()
@@ -243,6 +258,10 @@ def run_driver(args) -> int:
     print("=" * 86)
     print("trials = valid first episodes; bad_init = discarded unstable-init starts;")
     print("success = first episode reached all subgoals (over valid trials).")
+    if args.results_json:
+        Path(args.results_json).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.results_json).write_text(json.dumps(rows, indent=2))
+        print(f"wrote {args.results_json}")
     return 0
 
 
@@ -268,6 +287,13 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--retract-success-tolerance", type=float, default=0.005)
     p.add_argument("--rl-device", default="cuda:0")
     p.add_argument("--sim-device", default="cuda:0")
+    p.add_argument("--keep-dr", action="store_true",
+                   help="Keep training-time DR (obs/action/object-state delays + noise). "
+                        "Default turns it off; history variants are mainly about filtering it.")
+    p.add_argument("--override", action="append", default=[],
+                   help="Extra env./agent. override key=value, repeatable "
+                        "(e.g. --override env.obs.history_len=4 for a frame-stacked policy).")
+    p.add_argument("--results-json", default=None, help="Also write the summary rows here.")
     p.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     return p
 

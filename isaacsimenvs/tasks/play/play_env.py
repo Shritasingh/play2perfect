@@ -15,7 +15,9 @@ from .robots import get_robot_spec
 from .utils.action_utils import apply_action_pipeline, apply_wrench_dr
 from .utils.logging_utils import log_step_metrics
 from .utils.obs_utils import (
+    append_obs_history,
     build_observations,
+    compute_history_dim,
     build_student_observations,
     compute_intermediate_values,
     compute_obs_dim,
@@ -40,7 +42,10 @@ class PlayEnv(DirectRLEnv):
         # DirectRLEnv / rl_games observes the configclass.
         n = self.robot_spec.num_joints
         cfg.action_space = n
-        cfg.observation_space = compute_obs_dim(cfg.obs.obs_list, n)
+        # _base_obs_dim = obs_list block (what the obs-delay queue holds); history columns,
+        # if enabled, are appended after the delay in _get_observations.
+        self._base_obs_dim = compute_obs_dim(cfg.obs.obs_list, n)
+        cfg.observation_space = self._base_obs_dim + compute_history_dim(cfg.obs, n)
         cfg.state_space = compute_obs_dim(cfg.obs.state_list, n)
 
         super().__init__(cfg, render_mode, **kwargs)  # runs _setup_scene
@@ -78,7 +83,9 @@ class PlayEnv(DirectRLEnv):
         return reward
 
     def _get_observations(self) -> dict[str, torch.Tensor]:
-        return build_observations(self)
+        obs = build_observations(self)
+        obs["policy"] = append_obs_history(self, obs["policy"])
+        return obs
 
     def get_student_obs(self) -> dict[str, torch.Tensor]:
         """Return opt-in student observations for distillation code."""

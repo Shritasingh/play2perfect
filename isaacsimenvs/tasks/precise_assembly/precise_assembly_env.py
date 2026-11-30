@@ -19,6 +19,7 @@ from isaacsimenvs.tasks.play.utils.goal_sampling import (
 from isaacsimenvs.tasks.play.utils.logging_utils import log_step_metrics
 from isaacsimenvs.tasks.play.utils.obs_utils import (
     OBS_FIELD_SIZES,
+    append_obs_history,
     build_observations,
     compute_intermediate_values,
 )
@@ -809,6 +810,9 @@ class PreciseAssemblyEnv(PlayEnv):
             )
             clip = self.cfg.obs.clamp_abs_observations
             obs["policy"] = policy.clamp(-clip, clip)
+        # Frame-stacking history (no-op unless obs.history_len > 0). Done after the goal
+        # noise above so past keypoints_rel_goal carry the same per-env offset.
+        obs["policy"] = append_obs_history(self, obs["policy"])
 
         # Depth-distillation contract: when student_obs is enabled, the env
         # exposes THREE obs groups (consumed by different parts of the dagger

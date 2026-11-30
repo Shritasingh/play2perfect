@@ -325,6 +325,8 @@ def main(argv):
     hole = np.array(plan["hole_pos"])
     hole_tf = np.eye(4)
     hole_tf[:3, 3] = hole
+    if plan.get("hole_quat"):  # wxyz; set when the hole is randomly rotated (hole yaw)
+        hole_tf[:3, :3] = np.array(Quaternion(plan["hole_quat"]).to_matrix())
     # Floor at the robot's base; the table is a solid block up to the work surface.
     floor_z = float(rolls[0]["body_pos"][0, 0, 2])
     floor_mat = material("floor", (0.30, 0.31, 0.33), 0.8)

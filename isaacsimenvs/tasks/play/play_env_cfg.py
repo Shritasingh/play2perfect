@@ -138,6 +138,18 @@ class ObsCfg:
 
     clamp_abs_observations: float = 10.0
 
+    # Explicit frame stacking for the actor. When history_len > 0, the policy obs gets
+    # history_len past copies of history_fields (as the policy saw them: noisy, delayed)
+    # appended AFTER the obs_list block, ordered newest (t-1) to oldest (t-history_len).
+    # Keeping the obs_list block first lets a play checkpoint be padded with zero weights
+    # (scripts/history_experiment/pad_checkpoint.py). 0 = released behaviour.
+    history_len: int = 0
+    history_fields: tuple[str, ...] = (
+        "keypoints_rel_goal",
+        "keypoints_rel_palm",
+        "prev_action_targets",
+    )
+
 
 # ----------------------------------------------------------------------------
 # student_obs

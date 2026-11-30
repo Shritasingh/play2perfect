@@ -74,3 +74,42 @@ Default is 8192 envs; reduce on smaller GPUs. Checkpoints: `python download_chec
 Finetune example (README): `python isaacsimenvs/train.py --task Isaacsimenvs-PreciseAssembly-Direct-v0
 --agent rl_games_cfg_entry_point --checkpoint pretrained_policy/model.pth
 env.precise_assembly.problem=tight_insertion --headless` (SAPG: `--agent rl_games_sapg_cfg_entry_point`).
+
+## Setup status (2026-11-18, orchard cluster)
+
+Done and smoke-tested on one H100 via Slurm (40 epochs each, `tight_insertion`):
+
+- **Env**: venv at `/project/community/pdjadhav/play2perfect/.venv_isaacsim` (symlinked as
+  `.venv_isaacsim`; `/home` is nearly full). `uv` in `~/.local/bin`. Login node has no GPU, so
+  every Isaac Sim run goes through Slurm (`advanced` partition, account `fdumbgen`, max 4 GPUs).
+- **Frame stacking**: `env.obs.history_len=k` (default 0) appends k past copies of
+  `obs.history_fields` (default keypoints_rel_goal, keypoints_rel_palm, prev_action_targets;
+  53 dims) after the obs_list block, taken from the final noisy/delayed policy obs
+  (`append_obs_history` in `obs_utils.py`). k=4 gives obs dim 140 -> 352.
+- **Checkpoint padding**: `scripts/history_experiment/pad_checkpoint.py`. Zero columns in
+  `rnn.rnn.weight_ih_l0` (inserted before the 32 SAPG extra-param columns), obs normalizer
+  stats copied from the source fields, Adam moments zero-padded. Verified that the LSTM output
+  is identical to the play policy (max |diff| = 0). `--history-len 0` only strips per-env
+  runtime buffers, which gives the baseline the same starting point.
+- **Play checkpoint facts**: SAPG with 6 blocks x 4096, so finetuning **must use 24576 envs**
+  (the 8192 in the task YAML fails to load it). Under SAPG the normalizer covers only the 140 obs
+  columns, not the block id. The released tight_insertion finetune ran about 139.5k epochs.
+- **Throughput (H100, 24576 envs)**: baseline 2.27 s/epoch (~174k fps); hist4 2.64 s/epoch
+  (~149k fps). Startup takes 5-15 min (URDF conversion / scene cloning on NFS).
+- **Scripts** (`scripts/history_experiment/`): `prepare.sh` (download + pad), `train.sbatch`
+  (one run; first job loads in weights mode, later jobs resume `last/model.pth`),
+  `submit_all.sh` (grid; `CHAIN=n` for multi-day runs), `eval.sbatch` (eval_offline with DR off
+  and on). Outputs go to `/project/community/pdjadhav/play2perfect/history_experiment/`.
+- `eval_offline.py` gained `--override`, `--keep-dr`, `--results-json`. Note that the released
+  eval turns DR (delays) **off**, which removes most of what history is meant to filter. Report both.
+
+Still open: choose the finetune budget (`MAX_FRAMES`, currently a 2e9 placeholder, about 1.5 h)
+and the number of seeds; the resume path (`last/model.pth`) and the bptt variants have not been
+run yet.
+
+**Update (2026-11-19):** the main history variant is now **k = 12** (`hist12`, obs 140 -> 776), so
+the window covers the full object-state delay (up to 10 steps) plus the obs delay (3).
+Variant names are generic: `baseline | bptt<N> | hist<K>[_full][_bptt<N>]`, where `_full` stacks
+the whole 140-dim obs (ablation for the field selection). Kept as ablations: `hist4`, `hist12_full`.
+Running: `bptt32` on tight_insertion, seed 42, 1.3e10 frames (jobs 172724 + chained 172725),
+about 4.5 s/epoch, roughly 176k fps.
