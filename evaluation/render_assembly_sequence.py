@@ -111,6 +111,17 @@ def rpy_to_mat(rpy):
 # ---------------------------------------------------------------------------
 
 
+def _cylinder_mesh(radius: float, length: float) -> str:
+    """OBJ of a URDF cylinder (axis +Z, centred), cached under renders/_primitives/."""
+    import trimesh
+
+    out = REPO_ROOT / "renders" / "_primitives" / f"cyl_r{radius:.6f}_l{length:.6f}.obj"
+    if not out.is_file():
+        out.parent.mkdir(parents=True, exist_ok=True)
+        trimesh.creation.cylinder(radius=radius, height=length, sections=64).export(out)
+    return str(out)
+
+
 def urdf_visuals(urdf_path: Path) -> list[dict]:
     """Visual geometry of a fixed-joint URDF, in the root link's frame."""
     root = ET.parse(urdf_path).getroot()
@@ -145,12 +156,18 @@ def urdf_visuals(urdf_path: Path) -> list[dict]:
             geom = vis.find("geometry")
             mesh = geom.find("mesh")
             box = geom.find("box")
+            cyl = geom.find("cylinder")
             entry = {"tf": (link_tf[link.get("name")] @ t).tolist()}
             if mesh is not None:
                 entry["mesh"] = str((urdf_path.parent / mesh.get("filename")).resolve())
                 entry["scale"] = [float(v) for v in mesh.get("scale", "1 1 1").split()]
             elif box is not None:
                 entry["box"] = [float(v) for v in box.get("size").split()]
+            elif cyl is not None:
+                # Cylinders (red-teaming variants) become a cached mesh, so every
+                # consumer of these entries (USD dressing, Blender) handles them.
+                entry["mesh"] = _cylinder_mesh(float(cyl.get("radius")), float(cyl.get("length")))
+                entry["scale"] = [1.0, 1.0, 1.0]
             else:
                 continue
             out.append(entry)
@@ -255,10 +272,16 @@ def build_plan(args) -> dict:
         obj = NAME_TO_OBJECT[problem.insertion_object_name]
         visuals = urdf_visuals(Path(obj.urdf_path).resolve())
         mesh = load_part_mesh(visuals)
-        sx, sy, yaw = args.starts[i] if i < len(args.starts) else (0.0, -0.06, 0.0)
-        start_pos, start_quat = resting_pose(
-            mesh, (table_xy[0] + sx, table_xy[1] + sy), yaw, table_top
-        )
+        if args.start_poses and i < len(args.start_poses):
+            # Raw env-local start pose (x y z qw qx qy qz), e.g. sampled like the
+            # evaluation's reset; the object may then fall onto the table.
+            raw = [float(v) for v in args.start_poses[i]]
+            start_pos, start_quat = raw[:3], raw[3:]
+        else:
+            sx, sy, yaw = args.starts[i] if i < len(args.starts) else (0.0, -0.06, 0.0)
+            start_pos, start_quat = resting_pose(
+                mesh, (table_xy[0] + sx, table_xy[1] + sy), yaw, table_top
+            )
         final = problem.final_insert_pose_rel_receptive  # x y z qx qy qz qw, receptive frame
         final_tf = pose_to_mat(final[:3], [final[6], final[3], final[4], final[5]])
         assembled_tf = pose_to_mat(hole_pos, [1, 0, 0, 0]) @ final_tf
@@ -677,6 +700,8 @@ def main() -> int:
     ap.add_argument("--starts", type=json.loads,
                     default=[[-0.05, -0.06, 20.0], [-0.06, 0.08, -15.0]],
                     help="JSON list of [x, y, yaw_deg] per step, relative to the table centre")
+    ap.add_argument("--start-poses", type=json.loads, default=None,
+                    help="JSON list of raw env-local [x, y, z, qw, qx, qy, qz] per step; overrides --starts")
     ap.add_argument("--camera-eye", nargs=3, type=float, default=[0.85, -1.15, 0.70],
                     help="relative to the hole")
     ap.add_argument("--camera-lookat", nargs=3, type=float, default=[-0.08, 0.18, 0.22],

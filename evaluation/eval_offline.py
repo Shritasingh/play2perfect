@@ -94,6 +94,9 @@ def run_worker(args) -> int:
             keep_dr=False,
             extra_overrides={},
         )
+        if args.seed is not None:
+            cfg.seed = int(args.seed)
+            torch.manual_seed(int(args.seed))
         env = _instantiate_env(args.task, cfg)
 
         agent_cfg = _configure_agent(
@@ -105,6 +108,10 @@ def run_worker(args) -> int:
             games=10**9,
             extra_overrides={},
         )
+        if args.seed is not None:
+            # rl_games' Runner.load re-seeds torch/numpy from params.seed (42 in
+            # the train cfg) AFTER the env exists, which drives the reset RNG.
+            agent_cfg["params"]["seed"] = int(args.seed)
         clip_obs = float(agent_cfg["params"]["env"].get("clip_observations", _math.inf))
         clip_actions = float(agent_cfg["params"]["env"].get("clip_actions", _math.inf))
         wrapped = register_rlgames_env(
@@ -132,6 +139,7 @@ def run_worker(args) -> int:
         first_full = torch.zeros(n, dtype=torch.bool, device=dev)
         first_ratio = torch.zeros(n, dtype=torch.float, device=dev)
         first_retract = torch.zeros(n, dtype=torch.bool, device=dev)
+        first_succ = torch.zeros(n, dtype=torch.long, device=dev)
         has_retract = hasattr(env, "retract_succeeded")
 
         step = 0
@@ -144,6 +152,7 @@ def run_worker(args) -> int:
                 succ = env._prev_episode_successes[ids]
                 maxg = env.prev_episode_env_max_goals[ids].clamp_min(1)
                 first_len[ids] = step + 1
+                first_succ[ids] = succ.long()
                 first_full[ids] = succ >= env.prev_episode_env_max_goals[ids]
                 first_ratio[ids] = (succ.float() / maxg.float()).clamp(0.0, 1.0)
                 # retract_succeeded is reset on auto-reset, so read the pre-reset
@@ -167,6 +176,30 @@ def run_worker(args) -> int:
             success_rate=(float(first_full[valid].float().mean().item()) if nv else 0.0),
             mean_goal_ratio=(float(first_ratio[valid].mean().item()) if nv else 0.0),
             retract_rate=(float(first_retract[valid].float().mean().item()) if (has_retract and nv) else None),
+        )
+
+        # Red-teaming failure taxonomy over valid trials. A failed episode that
+        # ends before the time limit was terminated early (object dropped /
+        # fell off); one that runs to the limit timed out, split by whether it
+        # ever reached the first (pre-insert) subgoal.
+        max_len = int(getattr(env, "max_episode_length", 0) or 0)
+        reached_first = first_succ >= 1
+        timed_out = first_len >= max(max_len - 1, 1) if max_len else torch.zeros_like(valid)
+        fail = valid & ~first_full
+
+        def _frac(mask):
+            return float(mask.float().sum().item() / nv) if nv else 0.0
+
+        result.update(
+            max_episode_length=max_len,
+            preinsert_rate=_frac(valid & reached_first),
+            n_success=int((valid & first_full).sum().item()),
+            fail_dropped=_frac(fail & ~timed_out),
+            fail_timeout_no_progress=_frac(fail & timed_out & ~reached_first),
+            fail_timeout_after_preinsert=_frac(fail & timed_out & reached_first),
+            mean_success_len=(float(first_len[valid & first_full].float().mean().item())
+                              if bool((valid & first_full).any()) else None),
+            seed=args.seed,
         )
         print(_RESULT_PREFIX + json.dumps(result), flush=True)
     finally:
@@ -216,6 +249,8 @@ def run_driver(args) -> int:
             "--goal-mode", args.goal_mode,
             "--retract-success-tolerance", str(args.retract_success_tolerance),
         ]
+        if args.seed is not None:
+            cmd += ["--seed", str(args.seed)]
         if args.insertion_success_tolerance is not None:
             cmd += ["--insertion-success-tolerance", str(args.insertion_success_tolerance)]
         env = os.environ.copy()
@@ -266,6 +301,8 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--insertion-success-tolerance", type=float, default=None,
                    help="default: the problem's own (0.01; screwing 0.005)")
     p.add_argument("--retract-success-tolerance", type=float, default=0.005)
+    p.add_argument("--seed", type=int, default=None,
+                   help="Env/torch seed for the worker (default: the task config's seed).")
     p.add_argument("--rl-device", default="cuda:0")
     p.add_argument("--sim-device", default="cuda:0")
     p.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)

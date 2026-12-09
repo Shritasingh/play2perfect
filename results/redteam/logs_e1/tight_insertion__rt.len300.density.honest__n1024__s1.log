@@ -1,0 +1,168 @@
+[WARN][AppLauncher]: There are no arguments attached to the ArgumentParser object. If you have your own arguments, please load your own arguments before calling the `AppLauncher.add_app_launcher_args` method. This allows the method to check the validity of the arguments and perform checks for argument names.
+[INFO][AppLauncher]: Using device: cuda:0
+[INFO][AppLauncher]: Loading experience file: /home/shrita/16831-project/play2perfect/.venv_isaacsim/lib/python3.11/site-packages/isaaclab/apps/isaaclab.python.headless.kit
+Loading user config located at: '/home/shrita/16831-project/play2perfect/.venv_isaacsim/lib/python3.11/site-packages/isaacsim/kit/data/Kit/Isaac-Sim/5.1/user.config.json'
+[Info] [carb] Logging to file: /home/shrita/16831-project/play2perfect/.venv_isaacsim/lib/python3.11/site-packages/isaacsim/kit/logs/Kit/Isaac-Sim/5.1/kit_20261124_125540.log
+2026-11-24T17:55:40Z [51ms] [Warning] [omni.usd_config.extension] Enable omni.materialx.libs extension to use MaterialX
+2026-11-24T17:55:40Z [324ms] [Warning] [carb] Acquiring non optional plugin interface which is not listed as dependency: [omni::physx::IPhysxBenchmarks v1.0] (plugin: <default plugin>), by client: omni.physics.physx.plugin. Add it to CARB_PLUGIN_IMPL_DEPS() macro of a client.
+2026-11-24T17:55:40Z [330ms] [Warning] [omni.isaac.dynamic_control] omni.isaac.dynamic_control is deprecated as of Isaac Sim 4.5. No action is needed from end-users.
+2026-11-24T17:55:42Z [2,017ms] [Warning] [gpu.foundation.plugin] Skipping unsupported non-NVIDIA GPU: Intel(R) Graphics (ARL)
+2026-11-24T17:55:42Z [2,017ms] [Warning] [gpu.foundation.plugin] Skipping unsupported non-NVIDIA GPU: Intel(R) Graphics (ARL)
+
+|---------------------------------------------------------------------------------------------|
+| Driver Version: 580.178.04    | Graphics API: Vulkan
+|=============================================================================================|
+| GPU | Name                             | Active | LDA | GPU Memory | Vendor-ID | LUID       |
+|     |                                  |        |     |            | Device-ID | UUID       |
+|     |                                  |        |     |            | Bus-ID    |            |
+|---------------------------------------------------------------------------------------------|
+| 0   | NVIDIA GeForce RTX 5070 Ti Lap.. | Yes: 0 |     | 12227   MB | 10de      | 0          |
+|     |                                  |        |     |            | 2f58      | 28837c9a.. |
+|     |                                  |        |     |            | 2         |            |
+|---------------------------------------------------------------------------------------------|
+| 1   | Intel(R) Graphics (ARL)          |        |     | 23589   MB | 8086      | 0          |
+|     |                                  |        |     |            | 7d67      | 8680677d.. |
+|     |                                  |        |     |            | 0         |            |
+|=============================================================================================|
+| OS: 24.04.5 LTS (Noble Numbat) ubuntu, Version: 24.04.5, Kernel: 7.0.0-43-generic
+| XServer Vendor: The X.Org Foundation, XServer Version: 12101011 (1.21.1.11)
+| Processor: Intel(R) Core(TM) Ultra 9 275HX
+| Cores: 24 | Logical Cores: 24
+|---------------------------------------------------------------------------------------------|
+| Total Memory (MB): 31452 | Free Memory: 18820
+| Total Page/Swap (MB): 8191 | Free Page/Swap: 8191
+|---------------------------------------------------------------------------------------------|
+2026-11-24T17:55:42Z [2,324ms] [Warning] [gpu.foundation.plugin] CPU performance profile is set to powersave. This profile sets the CPU to the lowest frequency reducing performance.
+2026-11-24T17:55:42Z [2,333ms] [Warning] [gpu.foundation.plugin] PCIe link width current (8) and maximum (16) for device 0 don't match.
+2026-11-24T17:55:42Z [2,333ms] [Warning] [gpu.foundation.plugin] IOMMU is enabled.
+2026-11-24T17:55:42Z [2,333ms] [Warning] [gpu.foundation.plugin] Detected IOMMU is enabled. Running CUDA peer-to-peer bandwidth and latency validation.
+Unidirectional P2P=Enabled Bandwidth (P2P Writes) Matrix (GB/s)
+   D\D     0 
+     0 392.31 
+P2P=Enabled Latency (P2P Writes) Matrix (us)
+   GPU     0 
+     0   2.07 
+
+   CPU     0 
+     0   1.68 
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[INFO]: Parsing configuration from: isaacsimenvs.tasks.precise_assembly.precise_assembly_env_cfg:PreciseAssemblyEnvCfg
+
+[36m======================================================================================[0m
+[36m[1m[INFO][IsaacLab]: Logging to file: /tmp/isaaclab/logs/isaaclab_2026-11-24_12-55-43.log[0m
+[36m======================================================================================[0m
+
+[33m12:55:43 [simulation_context.py] WARNING: The `enable_external_forces_every_iteration` parameter in the PhysxCfg is set to False. If you are experiencing noisy velocities, consider enabling this flag. You may need to slightly increase the number of velocity iterations (setting it to 1 or 2 rather than 0), together with this flag, to improve the accuracy of velocity updates.[0m
+[INFO]: Base environment:
+	Environment device    : cuda:0
+	Environment seed      : 1
+	Physics step-size     : 0.00833333333
+	Rendering step-size   : 0.01666666666
+	Environment step-size : 0.01666666666
+[scene_utils][+0.00s] peg-in-hole setup start num_envs=1024
+2026-11-24T17:55:43Z [3,171ms] [Warning] [gpu.foundation.plugin] Skipping unsupported non-NVIDIA GPU: Intel(R) Graphics (ARL)
+2026-11-24T17:55:43Z [3,171ms] [Warning] [gpu.foundation.plugin] Skipping unsupported non-NVIDIA GPU: Intel(R) Graphics (ARL)
+
+|---------------------------------------------------------------------------------------------|
+| Driver Version: 580.178.04    | Graphics API: Vulkan
+|=============================================================================================|
+| GPU | Name                             | Active | LDA | GPU Memory | Vendor-ID | LUID       |
+|     |                                  |        |     |            | Device-ID | UUID       |
+|     |                                  |        |     |            | Bus-ID    |            |
+|---------------------------------------------------------------------------------------------|
+| 0   | NVIDIA GeForce RTX 5070 Ti Lap.. | Yes: 0 |     | 12227   MB | 10de      | 0          |
+|     |                                  |        |     |            | 2f58      | 28837c9a.. |
+|     |                                  |        |     |            | 2         |            |
+|---------------------------------------------------------------------------------------------|
+| 1   | Intel(R) Graphics (ARL)          |        |     | 23589   MB | 8086      | 0          |
+|     |                                  |        |     |            | 7d67      | 8680677d.. |
+|     |                                  |        |     |            | 0         |            |
+|=============================================================================================|
+| OS: 24.04.5 LTS (Noble Numbat) ubuntu, Version: 24.04.5, Kernel: 7.0.0-43-generic
+| XServer Vendor: The X.Org Foundation, XServer Version: 12101011 (1.21.1.11)
+| Processor: Intel(R) Core(TM) Ultra 9 275HX
+| Cores: 24 | Logical Cores: 24
+|---------------------------------------------------------------------------------------------|
+| Total Memory (MB): 31452 | Free Memory: 18571
+| Total Page/Swap (MB): 8191 | Free Page/Swap: 8191
+|---------------------------------------------------------------------------------------------|
+2026-11-24T17:55:43Z [3,486ms] [Warning] [gpu.foundation.plugin] CPU performance profile is set to powersave. This profile sets the CPU to the lowest frequency reducing performance.
+2026-11-24T17:55:43Z [3,486ms] [Warning] [gpu.foundation.plugin] PCIe link width current (8) and maximum (16) for device 0 don't match.
+Unidirectional P2P=Enabled Bandwidth (P2P Writes) Matrix (GB/s)
+   D\D     0 
+     0 359.16 
+P2P=Enabled Latency (P2P Writes) Matrix (us)
+   GPU     0 
+     0   2.07 
+
+   CPU     0 
+     0   1.67 
+2026-11-24T17:55:43Z [3,494ms] [Warning] [gpu.foundation.plugin] IOMMU is enabled.
+2026-11-24T17:55:43Z [3,495ms] [Warning] [gpu.foundation.plugin] Detected IOMMU is enabled. Running CUDA peer-to-peer bandwidth and latency validation.
+Unidirectional P2P=Enabled Bandwidth (P2P Writes) Matrix (GB/s)
+   D\D     0 
+     0 359.22 
+P2P=Enabled Latency (P2P Writes) Matrix (us)
+   GPU     0 
+     0   2.07 
+
+   CPU     0 
+     0   1.63 
+2026-11-24T17:55:43Z [3,909ms] [Warning] [omni.graph.visualization.nodes._impl.extension] No Viewport Window to add omni.graph.visualization.nodes-2.1.3 scene to
+2026-11-24T17:55:44Z [4,010ms] [Warning] [isaacsim.asset.importer.urdf] DEPRECATION WARNING: Merging bodies with inertia is deprecated. This will be removed in a future release.
+2026-11-24T17:55:44Z [4,010ms] [Warning] [isaacsim.asset.importer.urdf] link left_thumb_fingertip has body properties (mass, inertia, or collisions) and is being merged into left_thumb_elastomer
+2026-11-24T17:55:44Z [4,010ms] [Warning] [isaacsim.asset.importer.urdf] DEPRECATION WARNING: Merging bodies with inertia is deprecated. This will be removed in a future release.
+2026-11-24T17:55:44Z [4,010ms] [Warning] [isaacsim.asset.importer.urdf] link left_thumb_elastomer has body properties (mass, inertia, or collisions) and is being merged into left_thumb_DP
+2026-11-24T17:55:44Z [4,010ms] [Warning] [isaacsim.asset.importer.urdf] DEPRECATION WARNING: Merging bodies with inertia is deprecated. This will be removed in a future release.
+2026-11-24T17:55:44Z [4,010ms] [Warning] [isaacsim.asset.importer.urdf] link left_index_fingertip has body properties (mass, inertia, or collisions) and is being merged into left_index_elastomer
+2026-11-24T17:55:44Z [4,010ms] [Warning] [isaacsim.asset.importer.urdf] DEPRECATION WARNING: Merging bodies with inertia is deprecated. This will be removed in a future release.
+2026-11-24T17:55:44Z [4,010ms] [Warning] [isaacsim.asset.importer.urdf] link left_index_elastomer has body properties (mass, inertia, or collisions) and is being merged into left_index_DP
+2026-11-24T17:55:44Z [4,010ms] [Warning] [isaacsim.asset.importer.urdf] DEPRECATION WARNING: Merging bodies with inertia is deprecated. This will be removed in a future release.
+2026-11-24T17:55:44Z [4,010ms] [Warning] [isaacsim.asset.importer.urdf] link left_middle_fingertip has body properties (mass, inertia, or collisions) and is being merged into left_middle_elastomer
+2026-11-24T17:55:44Z [4,010ms] [Warning] [isaacsim.asset.importer.urdf] DEPRECATION WARNING: Merging bodies with inertia is deprecated. This will be removed in a future release.
+2026-11-24T17:55:44Z [4,010ms] [Warning] [isaacsim.asset.importer.urdf] link left_middle_elastomer has body properties (mass, inertia, or collisions) and is being merged into left_middle_DP
+2026-11-24T17:55:44Z [4,010ms] [Warning] [isaacsim.asset.importer.urdf] DEPRECATION WARNING: Merging bodies with inertia is deprecated. This will be removed in a future release.
+2026-11-24T17:55:44Z [4,010ms] [Warning] [isaacsim.asset.importer.urdf] link left_ring_fingertip has body properties (mass, inertia, or collisions) and is being merged into left_ring_elastomer
+2026-11-24T17:55:44Z [4,010ms] [Warning] [isaacsim.asset.importer.urdf] DEPRECATION WARNING: Merging bodies with inertia is deprecated. This will be removed in a future release.
+2026-11-24T17:55:44Z [4,010ms] [Warning] [isaacsim.asset.importer.urdf] link left_ring_elastomer has body properties (mass, inertia, or collisions) and is being merged into left_ring_DP
+2026-11-24T17:55:44Z [4,010ms] [Warning] [isaacsim.asset.importer.urdf] DEPRECATION WARNING: Merging bodies with inertia is deprecated. This will be removed in a future release.
+2026-11-24T17:55:44Z [4,010ms] [Warning] [isaacsim.asset.importer.urdf] link left_pinky_fingertip has body properties (mass, inertia, or collisions) and is being merged into left_pinky_elastomer
+2026-11-24T17:55:44Z [4,010ms] [Warning] [isaacsim.asset.importer.urdf] DEPRECATION WARNING: Merging bodies with inertia is deprecated. This will be removed in a future release.
+2026-11-24T17:55:44Z [4,010ms] [Warning] [isaacsim.asset.importer.urdf] link left_pinky_elastomer has body properties (mass, inertia, or collisions) and is being merged into left_pinky_DP
+2026-11-24T17:55:44Z [4,010ms] [Warning] [isaacsim.asset.importer.urdf] DEPRECATION WARNING: Merging bodies with inertia is deprecated. This will be removed in a future release.
+2026-11-24T17:55:44Z [4,010ms] [Warning] [isaacsim.asset.importer.urdf] link left_hand_C_MC has body properties (mass, inertia, or collisions) and is being merged into sharpa_mount
+2026-11-24T17:55:44Z [4,010ms] [Warning] [isaacsim.asset.importer.urdf] DEPRECATION WARNING: Merging bodies with inertia is deprecated. This will be removed in a future release.
+2026-11-24T17:55:44Z [4,010ms] [Warning] [isaacsim.asset.importer.urdf] link sharpa_mount has body properties (mass, inertia, or collisions) and is being merged into iiwa14_link_ee
+2026-11-24T17:55:44Z [4,010ms] [Warning] [isaacsim.asset.importer.urdf] DEPRECATION WARNING: Merging bodies with inertia is deprecated. This will be removed in a future release.
+2026-11-24T17:55:44Z [4,010ms] [Warning] [isaacsim.asset.importer.urdf] link iiwa14_link_ee has body properties (mass, inertia, or collisions) and is being merged into iiwa14_link_7
+[scene_utils][+1.39s] converted object/hole/table URDFs
+[scene_utils][+5.26s] spawned robot/table/hole/object/goalviz
+[scene_utils][+5.68s] registered assets with scene
+[INFO]: Time taken for scene creation : 5.721970 seconds
+[INFO]: Scene manager:  <class InteractiveScene>
+	Number of environments: 1024
+	Environment spacing   : 1.2
+	Source prim name      : /World/envs/env_0
+	Global prim paths     : []
+	Replicate physics     : False
+[INFO]: Starting the simulation. This may take a few seconds. Please wait...
+[INFO]: Time taken for simulation start : 14.741297 seconds
+[INFO]: Completed setting up the environment...
+[scene_utils][+0.05s] applied PhysX material properties
+[PreciseAssemblyEnv] problem=rt.len300.density.honest object=rt_len300_density_honest goals=2 (prelude=0, tail=2) goal_mode=preInsertAndFinal random_goal_fraction=0.0 insertion_success_tolerance=0.01
+[INFO]: Parsing configuration from: /home/shrita/16831-project/play2perfect/isaacsimenvs/cfg/train/PreciseAssemblySAPG.yaml
+self.seed = 1
+[BasePlayer] Creating regular env:  rlgpu
+{'observation_space': Box(-10.0, 10.0, (140,), float32), 'action_space': Box(-1.0, 1.0, (29,), float32), 'agents': 1, 'value_size': 1}
+build mlp: 1024
+RunningMeanStd:  (1,)
+RunningMeanStd:  (140,)
+=> loading checkpoint '/home/shrita/16831-project/play2perfect/pretrained_assembly/tight_insertion/model.pth'
+[33m12:56:04 [rigid_object.py] WARNING: The function 'set_external_force_and_torque' will be deprecated in a future release. Please use 'permanent_wrench_composer.set_forces_and_torques' instead.[0m
+[33m12:56:09 [rigid_object.py] WARNING: The function 'set_external_force_and_torque' will be deprecated in a future release. Please use 'permanent_wrench_composer.set_forces_and_torques' instead.[0m
+[33m12:56:14 [rigid_object.py] WARNING: The function 'set_external_force_and_torque' will be deprecated in a future release. Please use 'permanent_wrench_composer.set_forces_and_torques' instead.[0m
+[33m12:56:19 [rigid_object.py] WARNING: The function 'set_external_force_and_torque' will be deprecated in a future release. Please use 'permanent_wrench_composer.set_forces_and_torques' instead.[0m
+[33m12:56:24 [rigid_object.py] WARNING: The function 'set_external_force_and_torque' will be deprecated in a future release. Please use 'permanent_wrench_composer.set_forces_and_torques' instead.[0m
+RESULT_JSON {"problem": "rt.len300.density.honest", "checkpoint": "/home/shrita/16831-project/play2perfect/pretrained_assembly/tight_insertion/model.pth", "num_envs": 1024, "n_first_episodes": 817, "n_unstable_init": 207, "success_rate": 0.3635250926017761, "mean_goal_ratio": 0.40146878361701965, "retract_rate": 0.3635250926017761, "max_episode_length": 601, "preinsert_rate": 0.4394124847001224, "n_success": 297, "fail_dropped": 0.05752753977968176, "fail_timeout_no_progress": 0.5397796817625459, "fail_timeout_after_preinsert": 0.03916768665850673, "mean_success_len": 277.1952819824219, "seed": 1}

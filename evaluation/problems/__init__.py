@@ -190,3 +190,8 @@ def default_insertion_success_tolerance(problem_name: str) -> float:
     """The problem's own insertion tolerance, or the global default."""
     tol = PROBLEM_REGISTRY[problem_name].insertion_success_tolerance
     return DEFAULT_INSERTION_SUCCESS_TOLERANCE if tol is None else float(tol)
+
+
+# Geometric red-teaming variants (evaluation/problems/redteam). Registered after
+# the release filter above so the rt.* keys are not cleared.
+from . import redteam  # noqa: E402, F401

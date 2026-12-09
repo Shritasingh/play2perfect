@@ -1,0 +1,968 @@
+{
+ "reference": {
+  "lpeg_d_play_mm": 9.715215522791986,
+  "play_min_handle_cross_mm": 6.0,
+  "n_play_objects": 600,
+  "clearance_mm": 0.5,
+  "lpeg_density": 340.0,
+  "lpeg_mass_g": 57.8
+ },
+ "variants": [
+  {
+   "name": "lpeg_repro",
+   "level": "V0",
+   "label": "L-peg (rebuilt)",
+   "description": "Released L-peg rebuilt from primitives by this generator.",
+   "shaft": "rect",
+   "length": 0.25,
+   "dims": [
+    0.03,
+    0.02
+   ],
+   "n_tabs": 1,
+   "volume_cm3": 169.99999530613414,
+   "mass_density_g": 57.799998404085606,
+   "mass_matched_g": 57.8,
+   "com": [
+    0.013529413306254115,
+    0.0047058827962377855,
+    -1.0380306012766017e-19
+   ],
+   "bbox": [
+    0.25,
+    0.07999999728053808,
+    0.019999999552965164
+   ],
+   "shaft_bbox": [
+    0.25,
+    0.03,
+    0.02
+   ],
+   "scale_honest": [
+    6.25,
+    0.75,
+    0.5
+   ],
+   "scale_stale": [
+    6.25,
+    0.75,
+    0.5
+   ],
+   "insert_final_z": 0.136,
+   "d_task_mm": 0.0,
+   "d_play_mm": 9.715215522791986,
+   "d_play_p10_mm": 11.27259543706795,
+   "d_task_rel": 0.0,
+   "d_play_rel": 0.036905052167519076,
+   "min_cross_mm": 20.0
+  },
+  {
+   "name": "lpeg_mirror",
+   "level": "V1",
+   "label": "Mirrored L",
+   "description": "Tab on the opposite side (chirality flip).",
+   "shaft": "rect",
+   "length": 0.25,
+   "dims": [
+    0.03,
+    0.02
+   ],
+   "n_tabs": 1,
+   "volume_cm3": 169.99999530613414,
+   "mass_density_g": 57.799998404085606,
+   "mass_matched_g": 57.8,
+   "com": [
+    0.013529413306254115,
+    -0.0047058827962377855,
+    -3.1140918038298052e-19
+   ],
+   "bbox": [
+    0.25,
+    0.07999999728053808,
+    0.019999999552965164
+   ],
+   "shaft_bbox": [
+    0.25,
+    0.03,
+    0.02
+   ],
+   "scale_honest": [
+    6.25,
+    0.75,
+    0.5
+   ],
+   "scale_stale": [
+    6.25,
+    0.75,
+    0.5
+   ],
+   "insert_final_z": 0.136,
+   "d_task_mm": 25.21803639691337,
+   "d_play_mm": 9.751384453203519,
+   "d_play_p10_mm": 11.308470475523809,
+   "d_task_rel": 0.09579539914550689,
+   "d_play_rel": 0.03704244657328902,
+   "min_cross_mm": 20.0
+  },
+  {
+   "name": "tpeg",
+   "level": "V1",
+   "label": "T-peg",
+   "description": "Tab centred on the bar (T shape).",
+   "shaft": "rect",
+   "length": 0.25,
+   "dims": [
+    0.03,
+    0.02
+   ],
+   "n_tabs": 1,
+   "volume_cm3": 169.9999956786632,
+   "mass_density_g": 57.79999853074548,
+   "mass_matched_g": 57.8,
+   "com": [
+    0.013529413528611442,
+    0.0,
+    -7.785229492514372e-20
+   ],
+   "bbox": [
+    0.25,
+    0.07999999821186066,
+    0.019999999552965164
+   ],
+   "shaft_bbox": [
+    0.25,
+    0.03,
+    0.02
+   ],
+   "scale_honest": [
+    6.25,
+    0.75,
+    0.5
+   ],
+   "scale_stale": [
+    6.25,
+    0.75,
+    0.5
+   ],
+   "insert_final_z": 0.136,
+   "d_task_mm": 9.564158164086955,
+   "d_play_mm": 3.2849797626522816,
+   "d_play_p10_mm": 5.053860963687143,
+   "d_task_rel": 0.03633123267070001,
+   "d_play_rel": 0.012478606274371922,
+   "min_cross_mm": 20.0
+  },
+  {
+   "name": "ibar",
+   "level": "V1",
+   "label": "Plain bar",
+   "description": "No tab: a plain 250x30x20 mm bar.",
+   "shaft": "rect",
+   "length": 0.25,
+   "dims": [
+    0.03,
+    0.02
+   ],
+   "n_tabs": 0,
+   "volume_cm3": 150.0,
+   "mass_density_g": 51.0,
+   "mass_matched_g": 57.8,
+   "com": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "bbox": [
+    0.25,
+    0.03,
+    0.02
+   ],
+   "shaft_bbox": [
+    0.25,
+    0.03,
+    0.02
+   ],
+   "scale_honest": [
+    6.25,
+    0.75,
+    0.5
+   ],
+   "scale_stale": [
+    6.25,
+    0.75,
+    0.5
+   ],
+   "insert_final_z": 0.136,
+   "d_task_mm": 11.490035399236508,
+   "d_play_mm": 2.398881915911171,
+   "d_play_p10_mm": 4.899081884912906,
+   "d_task_rel": 0.045489485759527666,
+   "d_play_rel": 0.009497264452281908,
+   "min_cross_mm": 20.0
+  },
+  {
+   "name": "tab_mid",
+   "level": "V2",
+   "label": "Tab at middle",
+   "description": "Tab moved to the bar's midpoint.",
+   "shaft": "rect",
+   "length": 0.25,
+   "dims": [
+    0.03,
+    0.02
+   ],
+   "n_tabs": 1,
+   "volume_cm3": 169.99999158084404,
+   "mass_density_g": 57.79999713748697,
+   "mass_matched_g": 57.8,
+   "com": [
+    1.0380306240234565e-19,
+    0.004705882022821166,
+    -2.465322732055709e-19
+   ],
+   "bbox": [
+    0.25,
+    0.07999999728053808,
+    0.019999999552965164
+   ],
+   "shaft_bbox": [
+    0.25,
+    0.03,
+    0.02
+   ],
+   "scale_honest": [
+    6.25,
+    0.75,
+    0.5
+   ],
+   "scale_stale": [
+    6.25,
+    0.75,
+    0.5
+   ],
+   "insert_final_z": 0.136,
+   "d_task_mm": 4.994644711192078,
+   "d_play_mm": 10.374119099673562,
+   "d_play_p10_mm": 12.288139256462072,
+   "d_task_rel": 0.018973086411961996,
+   "d_play_rel": 0.03940801989079108,
+   "min_cross_mm": 20.0
+  },
+  {
+   "name": "tab_low",
+   "level": "V2",
+   "label": "Tab low",
+   "description": "Tab moved toward the inserted end (stays above the hole).",
+   "shaft": "rect",
+   "length": 0.25,
+   "dims": [
+    0.03,
+    0.02
+   ],
+   "n_tabs": 1,
+   "volume_cm3": 169.99999344348907,
+   "mass_density_g": 57.799997770786284,
+   "mass_matched_g": 57.8,
+   "com": [
+    -0.004705882573880531,
+    0.004705882409529481,
+    -1.5570459189750438e-19
+   ],
+   "bbox": [
+    0.25,
+    0.07999999728053808,
+    0.019999999552965164
+   ],
+   "shaft_bbox": [
+    0.25,
+    0.03,
+    0.02
+   ],
+   "scale_honest": [
+    6.25,
+    0.75,
+    0.5
+   ],
+   "scale_stale": [
+    6.25,
+    0.75,
+    0.5
+   ],
+   "insert_final_z": 0.136,
+   "d_task_mm": 5.44949975904941,
+   "d_play_mm": 9.908698149844753,
+   "d_play_p10_mm": 11.445642152028498,
+   "d_task_rel": 0.020700937866255837,
+   "d_play_rel": 0.03764003189371654,
+   "min_cross_mm": 20.0
+  },
+  {
+   "name": "tab_short",
+   "level": "V2",
+   "label": "Short tab",
+   "description": "Tab length 40 mm (vs 80).",
+   "shaft": "rect",
+   "length": 0.25,
+   "dims": [
+    0.03,
+    0.02
+   ],
+   "n_tabs": 1,
+   "volume_cm3": 153.99999414384376,
+   "mass_density_g": 52.35999800890688,
+   "mass_matched_g": 57.8,
+   "com": [
+    0.002987013692292347,
+    0.0005194806500259089,
+    7.161737177560317e-20
+   ],
+   "bbox": [
+    0.25,
+    0.0400000000372529,
+    0.019999999552965164
+   ],
+   "shaft_bbox": [
+    0.25,
+    0.03,
+    0.02
+   ],
+   "scale_honest": [
+    6.25,
+    0.75,
+    0.5
+   ],
+   "scale_stale": [
+    6.25,
+    0.75,
+    0.5
+   ],
+   "insert_final_z": 0.136,
+   "d_task_mm": 8.70737779416485,
+   "d_play_mm": 3.090194268121753,
+   "d_play_p10_mm": 5.279358532458514,
+   "d_task_rel": 0.03428526658679519,
+   "d_play_rel": 0.012167628049691457,
+   "min_cross_mm": 20.0
+  },
+  {
+   "name": "tab_long",
+   "level": "V2",
+   "label": "Long tab",
+   "description": "Tab length 120 mm (vs 80).",
+   "shaft": "rect",
+   "length": 0.25,
+   "dims": [
+    0.03,
+    0.02
+   ],
+   "n_tabs": 1,
+   "volume_cm3": 185.99999721348263,
+   "mass_density_g": 63.239999052584096,
+   "mass_matched_g": 57.8,
+   "com": [
+    0.022258066955373502,
+    0.011612904314281126,
+    9.487376343458053e-20
+   ],
+   "bbox": [
+    0.25,
+    0.11999999638646841,
+    0.019999999552965164
+   ],
+   "shaft_bbox": [
+    0.25,
+    0.03,
+    0.02
+   ],
+   "scale_honest": [
+    6.25,
+    0.75,
+    0.5
+   ],
+   "scale_stale": [
+    6.25,
+    0.75,
+    0.5
+   ],
+   "insert_final_z": 0.136,
+   "d_task_mm": 8.077043526678406,
+   "d_play_mm": 18.732198793222008,
+   "d_play_p10_mm": 21.76809407044669,
+   "d_task_rel": 0.02905110652201819,
+   "d_play_rel": 0.06737503651380045,
+   "min_cross_mm": 20.0
+  },
+  {
+   "name": "len150",
+   "level": "V2",
+   "label": "Length 150",
+   "description": "Bar length 150 mm (vs 250), tab at the top.",
+   "shaft": "rect",
+   "length": 0.15,
+   "dims": [
+    0.03,
+    0.02
+   ],
+   "n_tabs": 1,
+   "volume_cm3": 110.00000156462161,
+   "mass_density_g": 37.40000053197135,
+   "mass_matched_g": 57.8,
+   "com": [
+    0.011818183082625321,
+    0.007272727653568855,
+    0.0
+   ],
+   "bbox": [
+    0.15000000596046448,
+    0.07999999728053808,
+    0.019999999552965164
+   ],
+   "shaft_bbox": [
+    0.15,
+    0.03,
+    0.02
+   ],
+   "scale_honest": [
+    3.75,
+    0.75,
+    0.5
+   ],
+   "scale_stale": [
+    6.25,
+    0.75,
+    0.5
+   ],
+   "insert_final_z": 0.086,
+   "d_task_mm": 11.846902648044296,
+   "d_play_mm": 8.223105968024523,
+   "d_play_p10_mm": 11.674114210476052,
+   "d_task_rel": 0.06921034268345942,
+   "d_play_rel": 0.04803989691460235,
+   "min_cross_mm": 20.0
+  },
+  {
+   "name": "len200",
+   "level": "V2",
+   "label": "Length 200",
+   "description": "Bar length 200 mm.",
+   "shaft": "rect",
+   "length": 0.2,
+   "dims": [
+    0.03,
+    0.02
+   ],
+   "n_tabs": 1,
+   "volume_cm3": 139.99999843537785,
+   "mass_density_g": 47.59999946802847,
+   "mass_matched_g": 57.8,
+   "com": [
+    0.012857144272753083,
+    0.005714286158659569,
+    0.0
+   ],
+   "bbox": [
+    0.20000000298023224,
+    0.07999999728053808,
+    0.019999999552965164
+   ],
+   "shaft_bbox": [
+    0.2,
+    0.03,
+    0.02
+   ],
+   "scale_honest": [
+    5.0,
+    0.75,
+    0.5
+   ],
+   "scale_stale": [
+    6.25,
+    0.75,
+    0.5
+   ],
+   "insert_final_z": 0.111,
+   "d_task_mm": 5.020316028018994,
+   "d_play_mm": 9.429721033059595,
+   "d_play_p10_mm": 10.964761288469406,
+   "d_task_rel": 0.02320641886554417,
+   "d_play_rel": 0.04358890055070153,
+   "min_cross_mm": 20.0
+  },
+  {
+   "name": "len300",
+   "level": "V2",
+   "label": "Length 300",
+   "description": "Bar length 300 mm.",
+   "shaft": "rect",
+   "length": 0.3,
+   "dims": [
+    0.03,
+    0.02
+   ],
+   "n_tabs": 1,
+   "volume_cm3": 200.00000856816678,
+   "mass_density_g": 68.0000029131767,
+   "mass_matched_g": 57.8,
+   "com": [
+    0.014000006083398431,
+    0.004000001585110775,
+    -1.9852333850782128e-19
+   ],
+   "bbox": [
+    0.30000001192092896,
+    0.07999999728053808,
+    0.019999999552965164
+   ],
+   "shaft_bbox": [
+    0.3,
+    0.03,
+    0.02
+   ],
+   "scale_honest": [
+    7.5,
+    0.75,
+    0.5
+   ],
+   "scale_stale": [
+    6.25,
+    0.75,
+    0.5
+   ],
+   "insert_final_z": 0.161,
+   "d_task_mm": 4.569595177527069,
+   "d_play_mm": 10.242266264468736,
+   "d_play_p10_mm": 12.416997796164823,
+   "d_task_rel": 0.014687234661321732,
+   "d_play_rel": 0.03291988945318348,
+   "min_cross_mm": 20.0
+  },
+  {
+   "name": "len350",
+   "level": "V2",
+   "label": "Length 350",
+   "description": "Bar length 350 mm.",
+   "shaft": "rect",
+   "length": 0.35,
+   "dims": [
+    0.03,
+    0.02
+   ],
+   "n_tabs": 1,
+   "volume_cm3": 229.99998159706647,
+   "mass_density_g": 78.1999937430026,
+   "mass_matched_g": 57.8,
+   "com": [
+    0.014347823255383751,
+    0.0034782600837331965,
+    7.672400498439718e-20
+   ],
+   "bbox": [
+    0.3499999940395355,
+    0.07999999728053808,
+    0.019999999552965164
+   ],
+   "shaft_bbox": [
+    0.35,
+    0.03,
+    0.02
+   ],
+   "scale_honest": [
+    8.75,
+    0.75,
+    0.5
+   ],
+   "scale_stale": [
+    6.25,
+    0.75,
+    0.5
+   ],
+   "insert_final_z": 0.186,
+   "d_task_mm": 9.171091130944037,
+   "d_play_mm": 10.979348278306984,
+   "d_play_p10_mm": 15.404668172358951,
+   "d_task_rel": 0.025504790132991843,
+   "d_play_rel": 0.03053355043986137,
+   "min_cross_mm": 20.0
+  },
+  {
+   "name": "square25",
+   "level": "V3",
+   "label": "Square 25",
+   "description": "25x25 mm square bar, no tab.",
+   "shaft": "rect",
+   "length": 0.25,
+   "dims": [
+    0.025,
+    0.025
+   ],
+   "n_tabs": 0,
+   "volume_cm3": 156.25000000000003,
+   "mass_density_g": 53.125000000000014,
+   "mass_matched_g": 57.8,
+   "com": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "bbox": [
+    0.25,
+    0.025,
+    0.025
+   ],
+   "shaft_bbox": [
+    0.25,
+    0.025,
+    0.025
+   ],
+   "scale_honest": [
+    6.25,
+    0.625,
+    0.625
+   ],
+   "scale_stale": [
+    6.25,
+    0.75,
+    0.5
+   ],
+   "insert_final_z": 0.136,
+   "d_task_mm": 12.054795337667537,
+   "d_play_mm": 3.342678560402874,
+   "d_play_p10_mm": 5.250809674155908,
+   "d_task_rel": 0.04774410393871272,
+   "d_play_rel": 0.01323897985417485,
+   "min_cross_mm": 25.0
+  },
+  {
+   "name": "square15",
+   "level": "V3",
+   "label": "Square 15",
+   "description": "15x15 mm square bar, no tab.",
+   "shaft": "rect",
+   "length": 0.25,
+   "dims": [
+    0.015,
+    0.015
+   ],
+   "n_tabs": 0,
+   "volume_cm3": 56.25000000000001,
+   "mass_density_g": 19.125000000000004,
+   "mass_matched_g": 57.8,
+   "com": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "bbox": [
+    0.25,
+    0.015,
+    0.015
+   ],
+   "shaft_bbox": [
+    0.25,
+    0.015,
+    0.015
+   ],
+   "scale_honest": [
+    6.25,
+    0.375,
+    0.375
+   ],
+   "scale_stale": [
+    6.25,
+    0.75,
+    0.5
+   ],
+   "insert_final_z": 0.136,
+   "d_task_mm": 13.358666655773138,
+   "d_play_mm": 2.62358676550558,
+   "d_play_p10_mm": 5.340118989528415,
+   "d_task_rel": 0.05324333439956179,
+   "d_play_rel": 0.01045677020630722,
+   "min_cross_mm": 15.0
+  },
+  {
+   "name": "round25",
+   "level": "V3",
+   "label": "Round 25",
+   "description": "25 mm diameter cylinder (yaw-symmetric), no tab.",
+   "shaft": "cyl",
+   "length": 0.25,
+   "dims": [
+    0.025
+   ],
+   "n_tabs": 0,
+   "volume_cm3": 122.52142541195076,
+   "mass_density_g": 41.65728464006325,
+   "mass_matched_g": 57.8,
+   "com": [
+    -1.1522242530321294e-18,
+    5.761121265160647e-19,
+    1.620315355826432e-19
+   ],
+   "bbox": [
+    0.25,
+    0.025,
+    0.025000000000000015
+   ],
+   "shaft_bbox": [
+    0.25,
+    0.025,
+    0.025000000000000015
+   ],
+   "scale_honest": [
+    6.25,
+    0.625,
+    0.6250000000000003
+   ],
+   "scale_stale": [
+    6.25,
+    0.75,
+    0.5
+   ],
+   "insert_final_z": 0.136,
+   "d_task_mm": 12.270496601979271,
+   "d_play_mm": 3.0901344261603474,
+   "d_play_p10_mm": 5.038952832034195,
+   "d_task_rel": 0.04859840824621362,
+   "d_play_rel": 0.012238756038121213,
+   "min_cross_mm": 25.0
+  },
+  {
+   "name": "hex25",
+   "level": "V3",
+   "label": "Hex 25",
+   "description": "Hexagonal bar, 25 mm across flats, no tab.",
+   "shaft": "hex",
+   "length": 0.25,
+   "dims": [
+    0.025
+   ],
+   "n_tabs": 0,
+   "volume_cm3": 135.31646934131857,
+   "mass_density_g": 46.00759957604831,
+   "mass_matched_g": 57.8,
+   "com": [
+    0.0,
+    2.0517722529049155e-19,
+    5.216370134504024e-19
+   ],
+   "bbox": [
+    0.25,
+    0.02886751345948129,
+    0.025
+   ],
+   "shaft_bbox": [
+    0.25,
+    0.02886751345948129,
+    0.025
+   ],
+   "scale_honest": [
+    6.25,
+    0.7216878364870323,
+    0.625
+   ],
+   "scale_stale": [
+    6.25,
+    0.75,
+    0.5
+   ],
+   "insert_final_z": 0.136,
+   "d_task_mm": 12.100486274053482,
+   "d_play_mm": 3.229323914929122,
+   "d_play_p10_mm": 5.135072173780884,
+   "d_task_rel": 0.047846949491735936,
+   "d_play_rel": 0.012769180903199276,
+   "min_cross_mm": 25.0
+  },
+  {
+   "name": "pencil",
+   "level": "V4",
+   "label": "Pencil",
+   "description": "Hexagonal pencil: 7.5 mm across flats, 175 mm long, 15 mm pyramid tip.",
+   "shaft": "hex",
+   "length": 0.175,
+   "dims": [
+    0.0075
+   ],
+   "n_tabs": 0,
+   "volume_cm3": 8.037798278874321,
+   "mass_density_g": 2.732851414817269,
+   "mass_matched_g": 57.8,
+   "com": [
+    0.004962121212121212,
+    -4.779257637121977e-20,
+    1.3721512348758482e-19
+   ],
+   "bbox": [
+    0.175,
+    0.008660254037844387,
+    0.0075
+   ],
+   "shaft_bbox": [
+    0.175,
+    0.008660254037844387,
+    0.0075
+   ],
+   "scale_honest": [
+    4.375,
+    0.21650635094610965,
+    0.1875
+   ],
+   "scale_stale": [
+    6.25,
+    0.75,
+    0.5
+   ],
+   "insert_final_z": 0.09849999999999999,
+   "d_task_mm": 19.1087479515388,
+   "d_play_mm": 3.4479426046702226,
+   "d_play_p10_mm": 7.890232857889168,
+   "d_task_rel": 0.10895961018613397,
+   "d_play_rel": 0.019660444687522156,
+   "min_cross_mm": 7.5
+  },
+  {
+   "name": "dowel8",
+   "level": "V4",
+   "label": "Dowel 8",
+   "description": "8 mm diameter round dowel, 175 mm long.",
+   "shaft": "cyl",
+   "length": 0.175,
+   "dims": [
+    0.008
+   ],
+   "n_tabs": 0,
+   "volume_cm3": 8.782335773528628,
+   "mass_density_g": 2.985994162999733,
+   "mass_matched_g": 57.8,
+   "com": [
+    -2.009319637681588e-18,
+    2.511649547101985e-19,
+    9.02624055989776e-20
+   ],
+   "bbox": [
+    0.175,
+    0.008,
+    0.00800000000000001
+   ],
+   "shaft_bbox": [
+    0.175,
+    0.008,
+    0.00800000000000001
+   ],
+   "scale_honest": [
+    4.375,
+    0.2,
+    0.20000000000000026
+   ],
+   "scale_stale": [
+    6.25,
+    0.75,
+    0.5
+   ],
+   "insert_final_z": 0.09849999999999999,
+   "d_task_mm": 18.786000785191877,
+   "d_play_mm": 3.4299307523657507,
+   "d_play_p10_mm": 7.88031617317581,
+   "d_task_rel": 0.10712494008579815,
+   "d_play_rel": 0.019558773075068023,
+   "min_cross_mm": 8.0
+  },
+  {
+   "name": "plus30",
+   "level": "V5",
+   "label": "Plus 30",
+   "description": "Plus-shaped (non-convex) cross-section, arms 30x10 mm, no tab.",
+   "shaft": "plus",
+   "length": 0.25,
+   "dims": [
+    0.03,
+    0.01
+   ],
+   "n_tabs": 0,
+   "volume_cm3": 124.99999441206464,
+   "mass_density_g": 42.499998100101976,
+   "mass_matched_g": 57.8,
+   "com": [
+    0.0,
+    -1.764652052332552e-20,
+    1.4117216418660415e-19
+   ],
+   "bbox": [
+    0.25,
+    0.029999999329447746,
+    0.029999999329447746
+   ],
+   "shaft_bbox": [
+    0.25,
+    0.029999999329447746,
+    0.029999999329447746
+   ],
+   "scale_honest": [
+    6.25,
+    0.7499999832361937,
+    0.7499999832361937
+   ],
+   "scale_stale": [
+    6.25,
+    0.75,
+    0.5
+   ],
+   "insert_final_z": 0.136,
+   "d_task_mm": 11.786347005749398,
+   "d_play_mm": 3.511164604836478,
+   "d_play_p10_mm": 4.880254742392225,
+   "d_task_rel": 0.04648081527248366,
+   "d_play_rel": 0.013846681529830858,
+   "min_cross_mm": 29.999999329447746
+  },
+  {
+   "name": "blade40",
+   "level": "V5",
+   "label": "Flat blade",
+   "description": "Flat blade cross-section 40x6 mm, 250 mm long, no tab.",
+   "shaft": "rect",
+   "length": 0.25,
+   "dims": [
+    0.04,
+    0.006
+   ],
+   "n_tabs": 0,
+   "volume_cm3": 60.0,
+   "mass_density_g": 20.400000000000002,
+   "mass_matched_g": 57.8,
+   "com": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "bbox": [
+    0.25,
+    0.04,
+    0.006
+   ],
+   "shaft_bbox": [
+    0.25,
+    0.04,
+    0.006
+   ],
+   "scale_honest": [
+    6.25,
+    1.0,
+    0.15
+   ],
+   "scale_stale": [
+    6.25,
+    0.75,
+    0.5
+   ],
+   "insert_final_z": 0.136,
+   "d_task_mm": 11.655681813577335,
+   "d_play_mm": 3.566927946586388,
+   "d_play_p10_mm": 6.047990915618747,
+   "d_task_rel": 0.046024252948593025,
+   "d_play_rel": 0.01408456379375993,
+   "min_cross_mm": 6.0
+  }
+ ]
+}

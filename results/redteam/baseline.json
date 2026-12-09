@@ -1,0 +1,8 @@
+{"rows": [
+ {"task": "tight_insertion", "label": "Tight insertion (L-peg, 0.5 mm)", "envs": 1024, "n": 907, "bad_init": 117, "success": 0.971, "goal_ratio": 0.974, "paper": "~92-95% at 1-4 mm clearance (text, Fig. 7)"},
+ {"task": "beam_assembly_step1", "label": "Beam assembly, step 1", "envs": 256, "n": 241, "bad_init": 15, "success": 0.988, "goal_ratio": 0.990, "paper": "plot only (Fig. 4)"},
+ {"task": "beam_assembly_step2", "label": "Beam assembly, step 2", "envs": 256, "n": 220, "bad_init": 36, "success": 0.936, "goal_ratio": 0.936, "paper": "plot only (Fig. 4)"},
+ {"task": "screwing", "label": "Screwing (furniture leg)", "envs": 64, "n": 63, "bad_init": 1, "success": 0.238, "goal_ratio": 0.511, "paper": "plot only (Fig. 4)"},
+ {"task": "fork_insertion", "label": "Fork into holder (1 mm)", "envs": 1024, "n": 998, "bad_init": 26, "success": 0.976, "goal_ratio": 0.979, "paper": "90% after 2.8 h finetuning (Sec. 4.5)"},
+ {"task": "plug_insertion", "label": "Plug into socket (0.5 mm)", "envs": 1024, "n": 1021, "bad_init": 3, "success": 0.855, "goal_ratio": 0.896, "paper": "90% after 8.4 h finetuning (Sec. 4.5)"}
+], "note": "Released KUKA iiwa14 + Sharpa checkpoints, eval_offline.py defaults (default seed). Batch sizes are the largest that ran with zero PhysX/CUDA errors on a 12 GB RTX 5070 Laptop GPU."}

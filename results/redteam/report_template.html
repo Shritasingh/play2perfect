@@ -1,0 +1,442 @@
+<title>Play2Perfect Geometry Red Team</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one technical-report column (max 1080px); figures span it; cards only for variants + hypotheses. */
+:root {
+  --bg: #f4f6f8; --surface: #ffffff; --ink: #141920; --muted: #5a6473; --line: #d9dee5; --faint: #eceff3;
+  --accent: #c95a17;      /* finetuned tight_insertion policy (the generated pegs are this orange) */
+  --accent-soft: #f6dcc9;
+  --play: #2c66ad;        /* Stage-1 play-only policy */
+  --good: #2b8a57; --bad: #c03c36; --warn: #b8862a; --grey: #7d8796;
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1116; --surface: #161b22; --ink: #e6e9ee; --muted: #9aa4b2; --line: #2b323c; --faint: #1d232c;
+  --accent: #ef8a48; --accent-soft: #4a2c18; --play: #6ea3e3; --good: #4fb47d; --bad: #e0675f; --warn: #d6a94a; --grey: #8b95a3;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0e1116; --surface: #161b22; --ink: #e6e9ee; --muted: #9aa4b2; --line: #2b323c; --faint: #1d232c;
+  --accent: #ef8a48; --accent-soft: #4a2c18; --play: #6ea3e3; --good: #4fb47d; --bad: #e0675f; --warn: #d6a94a; --grey: #8b95a3;
+  color-scheme: dark; }
+
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.55; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0; }
+header.top { border-bottom: 1px solid var(--line); background: var(--surface); }
+header.top .wrap { padding-block: 40px 28px; display: grid; gap: 14px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(30px, 5vw, 46px); line-height: 1.08; margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 26px; margin: 0; text-wrap: balance; }
+h3 { font-family: var(--display); font-weight: 600; font-size: 18px; margin: 0; }
+p { margin: 0; max-width: 68ch; }
+.lede { font-size: 18px; color: var(--ink); max-width: 70ch; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 18px; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.meta b { color: var(--ink); font-weight: 500; }
+main .wrap { padding-block: 8px 64px; display: grid; gap: 56px; }
+section { display: grid; gap: 18px; min-width: 0; }
+.sec-head { display: grid; gap: 6px; padding-top: 28px; border-top: 1px solid var(--line); }
+.sec-head .eyebrow { color: var(--accent); }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+code, .mono { font-family: var(--mono); font-size: .9em; }
+a { color: var(--play); }
+
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 18px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.card .tag { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+.card.h-obj .tag { color: var(--accent); }
+.card.h-task .tag { color: var(--play); }
+.verdict { font-family: var(--mono); font-size: 13px; padding: 2px 8px; border-radius: 3px; justify-self: start; border: 1px solid currentColor; }
+
+.figure { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.figure .cap { font-size: 14px; color: var(--muted); max-width: 80ch; }
+.figure .cap b { color: var(--ink); font-weight: 600; }
+.chart { width: 100%; min-width: 0; position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+.scroll { overflow-x: auto; min-width: 0; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--mono); font-weight: 500; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+tr.flag td { color: var(--bad); }
+
+.variants { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.vcard { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; display: grid; gap: 6px; min-width: 0; }
+.vcard .vhead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.vcard .lvl { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.vcard .vname { font-family: var(--display); font-weight: 600; font-size: 15px; }
+.vcard .vdesc { font-size: 13px; color: var(--muted); }
+.vcard .vstats { display: grid; grid-template-columns: auto 1fr; gap: 0 10px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.vcard .vstats b { color: var(--ink); font-weight: 500; text-align: right; }
+.vcard .vbody { display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: center; }
+.vcard .vbody img { width: 92px; height: auto; display: block; max-width: 100%; }
+.vcard .vright { display: grid; gap: 8px; min-width: 0; }
+.vcard .vstats .res { border-top: 1px solid var(--line); padding-top: 3px; }
+.vcard .vstats span.res + b.res, .vcard .vstats b.res { font-weight: 600; }
+
+ol.findings { display: grid; gap: 14px; padding-left: 22px; margin: 0; max-width: 78ch; }
+ol.findings li::marker { font-family: var(--mono); color: var(--accent); }
+ul.plain { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 78ch; }
+pre { background: var(--faint); border: 1px solid var(--line); border-radius: 6px; padding: 14px; overflow-x: auto; font-family: var(--mono); font-size: 13px; line-height: 1.5; margin: 0; }
+
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 12px; font-family: var(--mono); padding: 6px 8px; border-radius: 4px; max-width: 260px; z-index: 5; line-height: 1.4; }
+.ax text { fill: var(--muted); font-family: var(--mono); font-size: 11px; }
+.ax line, .ax path { stroke: var(--line); }
+.lbl { fill: var(--ink); font-family: var(--body); font-size: 12.5px; }
+.lbl.grp { fill: var(--muted); font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+@media (max-width: 560px) { body { font-size: 15px; } .lede { font-size: 16px; } h2 { font-size: 22px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<header class="top"><div class="wrap">
+  <div class="eyebrow">16-831 project · geometric red-teaming</div>
+  <h1>Does the play prior generalize over objects or over tasks?</h1>
+  <p class="lede" id="lede"></p>
+  <div class="meta" id="meta"></div>
+</div></header>
+
+<main><div class="wrap">
+
+<section id="question">
+  <div class="sec-head"><div class="eyebrow">The question</div><h2>Two hypotheses, one knob</h2></div>
+  <p>Play2Perfect pretrains a dexterous hand by moving procedurally generated two-part objects to random 6-D goals, then finetunes it with RL on one assembly task. We keep the task fixed (insert the end of a shaft into a matched hole, 0.5 mm clearance per side, pre-insert then seated subgoals) and swap the object for geometrically different but functionally similar ones.</p>
+  <div class="two">
+    <div class="card h-obj"><div class="tag">H-object</div><h3>The prior generalizes over tools</h3>
+      <p class="small">Its value comes from having practised on many shapes. Prediction: success on a new object tracks how close that object is to the play distribution, and the play-only policy's ability to carry an object predicts how well the finetuned policy handles it.</p>
+      <div class="verdict" id="v-obj"></div></div>
+    <div class="card h-task"><div class="tag">H-task</div><h3>The prior generalizes over tasks</h3>
+      <p class="small">Its value is a shape-agnostic goal-reaching skill; finetuning learns the task. Prediction: the finetuned policy's success stays roughly flat across object geometry, since what it learned is the task, not the object.</p>
+      <div class="verdict" id="v-task"></div></div>
+  </div>
+</section>
+
+<section id="baseline">
+  <div class="sec-head"><div class="eyebrow">Step 0</div><h2>Baseline: the released checkpoints reproduce</h2></div>
+  <p>Each released policy on its own task, scored by <code>evaluation/eval_offline.py</code>: deterministic actions, evaluation-time randomization off, only each environment's first episode counted, starts where the object fell within 100 steps discarded as unstable.</p>
+  <div class="figure"><div class="scroll"><table id="t-baseline"></table></div>
+    <div class="cap" id="cap-baseline"></div></div>
+</section>
+
+<section id="method">
+  <div class="sec-head"><div class="eyebrow">Method</div><h2>What we varied and how we scored it</h2></div>
+  <h3>What the policy can see</h3>
+  <p>The policy never sees the object's mesh. It observes the object pose, four corner keypoints of a box, and that box's size, fixed per object: the L-peg reports only its 250×30×20 mm main bar. Geometry reaches the policy through two channels only: contact physics and the declared box size. Success and reward use fixed-size keypoints, so the declared box changes what the policy observes but not how a trial is scored.</p>
+  <h3>Twenty variants in five levels</h3>
+  <p>Every object is built from primitives by <code>evaluation/problems/redteam/generate.py</code>, with a matched hole cut at the same 0.5 mm clearance. Each render shows the peg seated in its matched hole (hole translucent), drawn from the simulator's collision geometry at one shared scale, with a slice through the hole walls beneath it. <span class="mono">d_task</span> is the mean Chamfer distance to the L-peg; <span class="mono">d_play</span> is the distance to the nearest of 600 objects sampled from the play distribution, both as a percentage of the object's size.</p>
+  <div class="variants" id="variants"></div>
+  <h3>Conditions and protocol</h3>
+  <ul class="plain">
+    <li><b>Mass:</b> each shape at the L-peg's density (340 kg/m³, so mass follows volume) and at the L-peg's mass (57.8 g). Separates shape from inertia.</li>
+    <li><b>Declared box:</b> the variant's own shaft box (<i>honest</i>) or the L-peg's (<i>stale</i>). Separates "the policy adapts to the size it is told" from "it copes through contact".</li>
+    <li><b>Policies:</b> the finetuned <code>tight_insertion</code> policy on every condition; the Stage-1 play-only policy on the density/honest condition, where its pre-insert rate measures whether play alone can pick up, carry and orient the object.</li>
+    <li><b>Trials:</b> 1,024 parallel first episodes per run (fewer valid after unstable starts), Wilson 95% intervals. Every run's log is scanned and any run with a PhysX or CUDA failure is rejected, because crashed runs can still print a score.</li>
+    <li><b>Controls:</b> the L-peg rebuilt by the generator (V0) is the reference for all comparisons, plus two swaps (released peg in the rebuilt hole, rebuilt peg in the released hole) and the released task at three seeds.</li>
+  </ul>
+</section>
+
+<section id="e1">
+  <div class="sec-head"><div class="eyebrow">Results · zero-shot object sweep (E1)</div><h2>Where the finetuned policy breaks</h2></div>
+  <div class="figure" id="fig-dots">
+    <div class="legend">
+      <span><i class="dot" style="background:var(--accent)"></i>Finetuned: success (95% CI)</span>
+      <span><i class="dot" style="border:2px solid var(--accent);width:8px;height:8px"></i>Finetuned: reached pre-insert</span>
+      <span><i class="sw" style="background:var(--play)"></i>Play-only: reached pre-insert</span>
+    </div>
+    <div class="chart" id="c-dots"></div>
+    <div class="cap" id="cap-dots"></div>
+  </div>
+  <div class="figure">
+    <div class="legend">
+      <span><i class="sw" style="background:var(--good)"></i>Success</span>
+      <span><i class="sw" style="background:var(--warn)"></i>Timed out after pre-insert (jam / misalign)</span>
+      <span><i class="sw" style="background:var(--grey)"></i>Timed out, never reached pre-insert</span>
+      <span><i class="sw" style="background:var(--bad)"></i>Ended early (dropped)</span>
+    </div>
+    <div class="chart" id="c-fail"></div>
+    <div class="cap"><b>How each variant fails</b> (finetuned policy, density / honest). Right column: share of starts discarded as unstable, which itself measures whether the hand can catch the object at reset.</div>
+  </div>
+  <div class="figure">
+    <div class="scroll"><table id="t-cond"></table></div>
+    <div class="cap" id="cap-cond"></div>
+  </div>
+  <div class="two">
+    <div class="figure"><div class="chart" id="c-sc1"></div><div class="cap" id="cap-sc1"></div></div>
+    <div class="figure"><div class="chart" id="c-sc2"></div><div class="cap" id="cap-sc2"></div></div>
+  </div>
+</section>
+
+
+<section id="findings">
+  <div class="sec-head"><div class="eyebrow">Reading the results</div><h2>What this says about the hypotheses</h2></div>
+  <!--__FINDINGS__-->
+</section>
+
+<section id="limits">
+  <div class="sec-head"><div class="eyebrow">Limits and next step</div><h2>What these runs cannot tell us</h2></div>
+  <!--__LIMITS__-->
+</section>
+
+<section id="reproduce">
+  <div class="sec-head"><div class="eyebrow">Reproduce</div><h2>Commands</h2></div>
+  <pre>python evaluation/problems/redteam/generate.py        # 20 variants + matched holes + distances
+python evaluation/redteam_sweep.py --experiment e1 --out results/redteam/e1.jsonl
+python evaluation/redteam_analyze.py                   # pooled rates, Wilson CIs, correlations
+python evaluation/redteam_page.py                      # this page</pre>
+  <p class="small muted">Code changes: <code>evaluation/problems/redteam/</code> (generator and registry, hooked in after the release filter in <code>evaluation/problems/__init__.py</code>), <code>evaluation/eval_offline.py</code> (working <code>--seed</code>, pre-insert rate and failure taxonomy), <code>evaluation/redteam_sweep.py</code>, <code>redteam_analyze.py</code>, <code>redteam_page.py</code>.</p>
+</section>
+
+</div></main>
+
+<script>
+const D = /*__DATA__*/null;
+const $ = (s) => document.querySelector(s);
+const pct = (x, d = 1) => (x == null ? "–" : (100 * x).toFixed(d) + "%");
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs = {}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function txt(parent, x, y, s, attrs = {}) { const t = el("text", { x, y, ...attrs }, parent); t.textContent = s; return t; }
+function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+// Tooltip shared by all charts.
+function tipFor(container) {
+  let tip = container.querySelector(".tip");
+  if (!tip) { tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true; container.appendChild(tip); }
+  return {
+    show(evt, lines) {
+      tip.textContent = ""; lines.forEach((l, i) => { if (i) tip.appendChild(document.createElement("br")); tip.appendChild(document.createTextNode(l)); });
+      tip.hidden = false;
+      const r = container.getBoundingClientRect();
+      let x = evt.clientX - r.left + 12, y = evt.clientY - r.top + 12;
+      x = Math.min(x, r.width - tip.offsetWidth - 4); tip.style.left = Math.max(0, x) + "px"; tip.style.top = y + "px";
+    },
+    hide() { tip.hidden = true; },
+  };
+}
+function hover(node, tip, lines) {
+  node.style.cursor = "default";
+  node.addEventListener("pointermove", (e) => tip.show(e, lines));
+  node.addEventListener("pointerleave", () => tip.hide());
+}
+
+const V = Object.fromEntries(D.variants.map((v) => [v.name, v]));
+const LEVELS = { V0: "Rebuilt reference", V1: "Grasp-region topology", V2: "Continuous shape changes", V3: "New cross-section", V4: "Pencil-like", V5: "Outside the play family" };
+const order = D.variants.map((v) => v.name);
+const e1 = D.e1;
+const find = (ck, variant, mass, obs) => e1.find((r) => r.ckpt === ck && r.variant === variant && r.mass === mass && r.obs === obs);
+const main = (n) => find("tight_insertion", n, "density", "honest");
+const playR = (n) => find("play_only", n, "density", "honest");
+const ref = main("lpeg_repro");
+
+// ── Header ───────────────────────────────────────────────────────────────
+(function header() {
+  const nE1 = e1.reduce((a, r) => a + r.seeds.length, 0);
+  const trials = e1.reduce((a, r) => a + r.n, 0);
+  const meta = [["Robot", "KUKA iiwa 14 + Sharpa hand"], ["Sim", "Isaac Sim 5.1 / Isaac Lab 2.3.2"], ["GPU", "RTX 5070 Laptop, 12 GB"],
+    ["Runs", `${nE1}`], ["Trials", trials.toLocaleString()], ["Date", "2026-11-24"]];
+  const m = $("#meta");
+  meta.forEach(([k, v]) => { const s = document.createElement("span"); s.append(k + " "); const b = document.createElement("b"); b.textContent = v; s.append(b); m.append(s); });
+  $("#lede").textContent = D.lede || "";
+  $("#v-obj").textContent = D.verdict_obj || ""; $("#v-task").textContent = D.verdict_task || "";
+})();
+
+// ── Baseline table ───────────────────────────────────────────────────────
+(function baseline() {
+  const t = $("#t-baseline");
+  t.innerHTML = "<thead><tr><th>Task</th><th class='num'>Envs</th><th class='num'>Valid trials</th><th class='num'>Unstable starts</th><th class='num'>Success</th><th class='num'>Subgoal progress</th><th>Paper (text)</th></tr></thead>";
+  const tb = document.createElement("tbody"); t.appendChild(tb);
+  D.baseline.rows.forEach((r) => {
+    const tr = document.createElement("tr"); if (r.success < 0.5) tr.className = "flag";
+    [[r.label, ""], [r.envs, "num"], [r.n, "num"], [r.bad_init, "num"], [pct(r.success), "num"], [pct(r.goal_ratio), "num"], [r.paper, "muted"]].forEach(([v, c]) => {
+      const td = document.createElement("td"); td.textContent = v; if (c) td.className = c; tr.appendChild(td); });
+    tb.appendChild(tr);
+  });
+  $("#cap-baseline").textContent = D.baseline.note + " Screwing is the one task that does not reproduce; the paper reports its simulated rate only in a plot, so the gap cannot be sized.";
+})();
+
+// ── Variant cards with drawings ──────────────────────────────────────────
+function drawShape(svg, s, W) {
+  const k = 0.4;                // px per mm, side view (shared by all cards)
+  const kx = 1.7;               // px per mm, cross-section
+  const H = 86, side = el("g", {}, svg);
+  const L = s.length * 1000, cx0 = 6, cy = 48;
+  const col = css("--accent"), line = css("--ink");
+  const shaftY = s.shaft === "rect" ? s.dims[0] * 1000 : s.shaft === "plus" ? s.dims[0] * 1000 : s.dims[0] * 1000;
+  // Side view: x along the shaft (entry end on the left), y up.
+  const sx = (x) => cx0 + (x * 1000 + L / 2) * k, sy = (y) => cy - y * 1000 * k;
+  if (s.shaft === "hex" && s.tip > 0) {
+    const t = s.tip * 1000, h = shaftY / 2;
+    el("path", { d: `M${cx0} ${cy} L${cx0 + t * k} ${cy - h * k} L${cx0 + L * k} ${cy - h * k} L${cx0 + L * k} ${cy + h * k} L${cx0 + t * k} ${cy + h * k} Z`, fill: col, stroke: line, "stroke-width": 0.6 }, side);
+  } else {
+    el("rect", { x: cx0, y: cy - (shaftY / 2) * k, width: L * k, height: shaftY * k, fill: col, stroke: line, "stroke-width": 0.6 }, side);
+  }
+  s.tabs.forEach((t) => el("rect", { x: sx(t.center[0] - t.size[0] / 2), y: sy(t.center[1] + t.size[1] / 2), width: t.size[0] * 1000 * k, height: t.size[1] * 1000 * k, fill: col, stroke: line, "stroke-width": 0.6 }, side));
+  // Cross-section at the entry end, drawn in the hole's frame.
+  const ox = W - 40, oy = H / 2;
+  const g = el("g", {}, svg);
+  if (s.shaft === "rect") { const a = s.dims[1] * 1000, b = s.dims[0] * 1000; el("rect", { x: ox - (a / 2) * kx, y: oy - (b / 2) * kx, width: a * kx, height: b * kx, fill: col, stroke: line, "stroke-width": 0.6 }, g); }
+  else if (s.shaft === "cyl") el("circle", { cx: ox, cy: oy, r: (s.dims[0] * 1000 / 2) * kx, fill: col, stroke: line, "stroke-width": 0.6 }, g);
+  else if (s.shaft === "hex") { const r = (s.dims[0] * 1000 / Math.sqrt(3)) * kx; const pts = [...Array(6)].map((_, i) => { const a = Math.PI / 6 + i * Math.PI / 3; return `${ox + r * Math.cos(a)},${oy + r * Math.sin(a)}`; }).join(" "); el("polygon", { points: pts, fill: col, stroke: line, "stroke-width": 0.6 }, g); }
+  else if (s.shaft === "plus") { const a = s.dims[0] * 1000 * kx, w = s.dims[1] * 1000 * kx; el("path", { d: `M${ox - w / 2} ${oy - a / 2}h${w}v${(a - w) / 2}h${(a - w) / 2}v${w}h${-(a - w) / 2}v${(a - w) / 2}h${-w}v${-(a - w) / 2}h${-(a - w) / 2}v${-w}h${(a - w) / 2}z`, fill: col, stroke: line, "stroke-width": 0.6 }, g); }
+  el("line", { x1: W - 76, y1: 8, x2: W - 76, y2: H - 8, stroke: css("--line"), "stroke-dasharray": "2 3" }, svg);
+}
+(function variants() {
+  const box = $("#variants");
+  order.forEach((n) => {
+    const v = V[n], s = D.shapes[n];
+    const c = document.createElement("div"); c.className = "vcard"; c.id = "v-" + n;
+    const head = document.createElement("div"); head.className = "vhead";
+    const nm = document.createElement("span"); nm.className = "vname"; nm.textContent = v.label;
+    const lv = document.createElement("span"); lv.className = "lvl"; lv.textContent = v.level;
+    head.append(nm, lv); c.append(head);
+    const body = document.createElement("div"); body.className = "vbody";
+    const img = document.createElement("img"); img.src = "variants/" + n + ".png"; img.width = 264; img.height = 462;
+    img.alt = v.label + ": " + v.description + " Seated in its matched hole, with a section through the hole walls.";
+    img.loading = "lazy"; body.append(img);
+    const right = document.createElement("div"); right.className = "vright";
+    const d = document.createElement("div"); d.className = "vdesc"; d.textContent = v.description; right.append(d);
+    const st = document.createElement("div"); st.className = "vstats";
+    const m = main(n), p = playR(n);
+    [["mass", v.mass_density_g.toFixed(1) + " g"], ["thinnest", v.min_cross_mm.toFixed(1) + " mm"],
+     ["d_task", (100 * v.d_task_rel).toFixed(1) + "%"], ["d_play", (100 * v.d_play_rel).toFixed(1) + "%"],
+     ["finetuned", m ? pct(m.success) : "–"], ["play pre-ins.", p ? pct(p.preinsert) : "–"]].forEach(([a, b], i) => {
+      const x = document.createElement("span"); x.textContent = a; const y = document.createElement("b"); y.textContent = b;
+      if (i >= 4) { x.className = "res"; y.className = "res"; y.style.color = i === 4 ? css("--accent") : css("--play"); }
+      st.append(x, y); });
+    right.append(st); body.append(right); c.append(body); box.append(c);
+  });
+})();
+
+// ── Figure: dot plot ─────────────────────────────────────────────────────
+function drawDots() {
+  const host = $("#c-dots"); host.querySelectorAll("svg").forEach((s) => s.remove());
+  const W = Math.max(320, host.clientWidth), narrow = W < 560;
+  const labW = narrow ? 112 : 190, rowH = 22, padR = 14, top = 24;
+  const rows = []; let lastLvl = null;
+  order.forEach((n) => { const lv = V[n].level; if (lv !== lastLvl) { rows.push({ group: lv }); lastLvl = lv; } rows.push({ n }); });
+  const H = top + rows.length * rowH + 26;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Success and pre-insert rate per variant" });
+  host.prepend(svg);
+  const x = (p) => labW + p * (W - labW - padR);
+  const ax = el("g", { class: "ax" }, svg);
+  [0, .25, .5, .75, 1].forEach((t) => { el("line", { x1: x(t), x2: x(t), y1: top - 6, y2: H - 22 }, ax); txt(ax, x(t), H - 8, (t * 100) + "%", { "text-anchor": "middle" }); });
+  if (ref) { el("line", { x1: x(ref.success), x2: x(ref.success), y1: top - 10, y2: H - 22, stroke: css("--accent"), "stroke-dasharray": "3 3", "stroke-width": 1 }, svg);
+    txt(svg, x(ref.success), top - 12, "V0 " + pct(ref.success), { "text-anchor": "end", class: "ax", fill: css("--accent"), "font-family": "IBM Plex Mono, monospace", "font-size": 11 }); }
+  const tip = tipFor(host);
+  rows.forEach((r, i) => {
+    const y = top + i * rowH + rowH / 2;
+    if (r.group) { txt(svg, 0, y + 4, r.group + " · " + LEVELS[r.group], { class: "lbl grp" }); return; }
+    const m = main(r.n), p = playR(r.n), v = V[r.n];
+    txt(svg, 8, y + 4, v.label, { class: "lbl" });
+    if (i % 2) el("rect", { x: labW, y: y - rowH / 2, width: W - labW - padR, height: rowH, fill: css("--faint"), opacity: .5 }, svg);
+    if (p) el("rect", { x: x(p.preinsert) - 4.5, y: y - 4.5, width: 9, height: 9, fill: css("--play") }, svg);
+    if (m) {
+      el("line", { x1: x(m.ci[0]), x2: x(m.ci[1]), y1: y, y2: y, stroke: css("--accent"), "stroke-width": 2 }, svg);
+      el("circle", { cx: x(m.preinsert), cy: y, r: 4.5, fill: "none", stroke: css("--accent"), "stroke-width": 1.6 }, svg);
+      el("circle", { cx: x(m.success), cy: y, r: 5, fill: css("--accent") }, svg);
+    }
+    const hit = el("rect", { x: 0, y: y - rowH / 2, width: W, height: rowH, fill: "transparent" }, svg);
+    hover(hit, tip, [v.label, m ? `finetuned success ${pct(m.success)} [${pct(m.ci[0])}, ${pct(m.ci[1])}], n=${m.n}` : "finetuned: no valid run",
+      m ? `finetuned reached pre-insert ${pct(m.preinsert)}` : "", p ? `play-only reached pre-insert ${pct(p.preinsert)} (success ${pct(p.success)})` : "play-only: no valid run"].filter(Boolean));
+  });
+}
+
+// ── Figure: failure stack ────────────────────────────────────────────────
+function drawFail() {
+  const host = $("#c-fail"); host.querySelectorAll("svg").forEach((s) => s.remove());
+  const W = Math.max(320, host.clientWidth), narrow = W < 560, labW = narrow ? 112 : 190, rowH = 20, top = 6, badW = 52;
+  const H = top + order.length * rowH + 22;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Failure modes per variant" }); host.prepend(svg);
+  const x0 = labW, x1 = W - badW - 8, x = (p) => x0 + p * (x1 - x0);
+  const tip = tipFor(host);
+  txt(svg, W, H - 6, "unstable", { "text-anchor": "end", class: "ax", fill: css("--muted"), "font-family": "IBM Plex Mono, monospace", "font-size": 11 });
+  order.forEach((n, i) => {
+    const r = main(n), y = top + i * rowH; txt(svg, 8, y + rowH / 2 + 4, V[n].label, { class: "lbl" });
+    if (!r) return;
+    const segs = [["Success", r.success, "--good"], ["Timed out after pre-insert", r.fail_after_preinsert, "--warn"], ["Timed out, no pre-insert", r.fail_no_progress, "--grey"], ["Dropped", r.fail_dropped, "--bad"]];
+    let acc = 0;
+    segs.forEach(([name, v, c]) => { if (!v) return; const rc = el("rect", { x: x(acc), y: y + 3, width: Math.max(0, x(acc + v) - x(acc)), height: rowH - 6, fill: css(c) }, svg); acc += v; hover(rc, tip, [V[n].label, `${name}: ${pct(v)}`]); });
+    txt(svg, W, y + rowH / 2 + 4, pct(r.bad_init_rate, 0), { "text-anchor": "end", class: "ax", fill: css("--ink"), "font-family": "IBM Plex Mono, monospace", "font-size": 11.5 });
+  });
+}
+
+// ── Table: conditions ────────────────────────────────────────────────────
+(function cond() {
+  const t = $("#t-cond");
+  const conds = [["density", "honest"], ["density", "stale"], ["mass", "honest"], ["mass", "stale"]];
+  t.innerHTML = "<thead><tr><th>Variant</th><th class='num'>Density · honest</th><th class='num'>Density · stale box</th><th class='num'>57.8 g · honest</th><th class='num'>57.8 g · stale box</th></tr></thead>";
+  const tb = document.createElement("tbody"); t.appendChild(tb);
+  let shown = 0;
+  order.forEach((n) => {
+    const base = main(n); if (!base) return;
+    const cells = conds.map(([m, o]) => find("tight_insertion", n, m, o));
+    if (cells.filter(Boolean).length < 2) return;
+    shown++;
+    const tr = document.createElement("tr");
+    const td0 = document.createElement("td"); td0.textContent = V[n].label; tr.appendChild(td0);
+    cells.forEach((c, j) => {
+      const td = document.createElement("td"); td.className = "num";
+      if (!c) { td.textContent = j === 0 ? "–" : "same as left"; td.style.color = css("--muted"); }
+      else {
+        td.textContent = pct(c.success);
+        const d = c.success - base.success;
+        if (j > 0) { const s = document.createElement("span"); s.className = "mono"; s.style.marginLeft = "6px"; s.style.fontSize = "12px";
+          s.textContent = (d >= 0 ? "+" : "−") + Math.abs(100 * d).toFixed(1); s.style.color = Math.abs(d) < 0.03 ? css("--muted") : d > 0 ? css("--good") : css("--bad"); td.appendChild(s); }
+      }
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+  $("#cap-cond").innerHTML = "<b>Mass and declared-box conditions</b> (finetuned policy). Deltas are points against the density · honest column; differences under 3 points are greyed out. Variants whose mass matches 57.8 g or whose box equals the L-peg's have fewer columns.";
+})();
+
+// ── Scatter plots ────────────────────────────────────────────────────────
+function scatter(hostSel, xs, xLabel, xFmt, logX) {
+  const host = $(hostSel); host.querySelectorAll("svg").forEach((s) => s.remove());
+  const W = Math.max(280, host.clientWidth), H = 260, l = 40, r = 12, t = 10, b = 36;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Success versus " + xLabel }); host.prepend(svg);
+  const pts = order.map((n) => ({ n, x: xs(V[n]), m: main(n), p: playR(n) })).filter((d) => d.m);
+  const xv = pts.map((d) => d.x), lo = Math.min(...xv), hi = Math.max(...xv);
+  const f = logX ? Math.log : (z) => z;
+  const X = (z) => l + (f(z) - f(lo * 0.9)) / (f(hi * 1.08) - f(lo * 0.9)) * (W - l - r), Y = (p) => t + (1 - p) * (H - t - b);
+  const ax = el("g", { class: "ax" }, svg);
+  [0, .5, 1].forEach((p) => { el("line", { x1: l, x2: W - r, y1: Y(p), y2: Y(p) }, ax); txt(ax, l - 6, Y(p) + 4, (p * 100) + "%", { "text-anchor": "end" }); });
+  const ticks = logX ? [6, 10, 15, 20, 30].filter((z) => z >= lo * 0.9 && z <= hi * 1.08) : [lo, (lo + hi) / 2, hi];
+  ticks.forEach((z) => txt(ax, X(z), H - b + 16, xFmt(z), { "text-anchor": "middle" }));
+  txt(ax, (l + W - r) / 2, H - 4, xLabel, { "text-anchor": "middle" });
+  const tip = tipFor(host);
+  pts.forEach((d) => {
+    if (d.p) el("rect", { x: X(d.x) - 3.5, y: Y(d.p.preinsert) - 3.5, width: 7, height: 7, fill: css("--play"), opacity: .85 }, svg);
+    const c = el("circle", { cx: X(d.x), cy: Y(d.m.success), r: 5, fill: css("--accent"), stroke: css("--surface"), "stroke-width": 1 }, svg);
+    hover(c, tip, [V[d.n].label, `${xLabel}: ${xFmt(d.x)}`, `finetuned success ${pct(d.m.success)}`, d.p ? `play-only pre-insert ${pct(d.p.preinsert)}` : ""].filter(Boolean));
+  });
+}
+function drawScatters() {
+  const c = D.e1_correlations || {};
+  const rho = (v) => (v == null ? "–" : v.toFixed(2));
+  scatter("#c-sc1", (v) => v.min_cross_mm, "thinnest cross-section (mm, log)", (z) => z.toFixed(0), true);
+  $("#cap-sc1").innerHTML = `<b>Thickness.</b> Orange: finetuned success; blue: play-only pre-insert. Spearman ρ (finetuned success) = <span class="mono">${rho(c.success_vs_min_cross)}</span>; play's thinnest handle is ${D.reference.play_min_handle_cross_mm} mm.`;
+  scatter("#c-sc2", (v) => 100 * v.d_play_rel, "d_play (% of object size)", (z) => z.toFixed(1), false);
+  $("#cap-sc2").innerHTML = `<b>Distance from the play distribution.</b> Spearman ρ = <span class="mono">${rho(c.success_vs_d_play)}</span> (finetuned success), <span class="mono">${rho(c.playonly_preinsert_vs_d_play)}</span> (play-only pre-insert). Against d_task: ρ = <span class="mono">${rho(c.success_vs_d_task)}</span>.`;
+}
+
+
+function drawAll() { drawDots(); drawFail(); drawScatters(); }
+drawAll();
+if (D.dots_caption) $("#cap-dots").innerHTML = D.dots_caption;
+let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawAll, 120); });
+const mq = window.matchMedia("(prefers-color-scheme: dark)"); mq.addEventListener?.("change", drawAll);
+new MutationObserver(drawAll).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+</script>
