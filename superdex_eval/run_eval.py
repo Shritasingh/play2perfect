@@ -34,7 +34,7 @@ MAX_STEPS, MIN_STEPS = 2500, 100
 
 
 def run_episode(args):
-    ckpt, seed, cond, threads, phys = args
+    ckpt, seed, cond, threads, phys, ref = args
     import numpy as np
     import torch
     torch.set_num_threads(1)
@@ -45,7 +45,16 @@ def run_episode(args):
                        physics=PhysicsCfg(**phys))
     pol = SapgLstmPolicy.load(ckpt)
     hist_len = (pol.obs_dim - 140) // 53
-    obs = env.reset()
+    obs0_err = None
+    if ref:  # start = Isaac's recorded start state number `seed` (sim2sim ref .npz); DR rng still seeded by it
+        r = np.load(ref)
+        perm = r["const_perm_lab_to_canon"]
+        wxyz = r["start_obj_quat_wxyz"][seed].astype(float)
+        obs = env.reset_to(r["start_joint_pos_lab"][seed][perm], r["start_obj_pos"][seed],
+                           [*wxyz[1:], wxyz[0]], r["start_hole_pos"][seed], r["start_goal_pos_obs_noise"][seed])
+        obs0_err = float(np.abs(obs - r["start_obs0"][seed]).max()) if cond == "nominal" else None
+    else:
+        obs = env.reset()
     hist = None
     t0 = time.time()
     info = {"successes": 0, "reason": "max_steps", "steps": 0}
@@ -64,7 +73,7 @@ def run_episode(args):
         if done:
             break
     return {"seed": seed, "steps": info["steps"], "successes": info["successes"], "reason": info["reason"] or "max_steps",
-            "min_goal_dist": best, "wall_s": time.time() - t0}
+            "min_goal_dist": best, "wall_s": time.time() - t0, "obs0_err": obs0_err}
 
 
 def parse_phys(items):
@@ -91,6 +100,8 @@ def main():
     ap.add_argument("--seed0", type=int, default=1000)
     ap.add_argument("--phys", action="append", default=[], metavar="KEY=VALUE",
                     help="override a PhysicsCfg field (ablations), e.g. --phys hull=1 --phys substeps=8")
+    ap.add_argument("--ref", default=None, help="Isaac start states (sim2sim isaac_ref_*.npz): episode i starts "
+                    "from recorded start seed0+i instead of a freshly sampled one")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
     phys = parse_phys(args.phys)
@@ -99,22 +110,23 @@ def main():
     eps = []
     if args.out.exists():  # resume (e.g. after preemption): keep finished episodes of the same run
         prev = json.loads(args.out.read_text())
-        if prev.get("ckpt") == args.ckpt and prev.get("cond") == args.cond and prev.get("phys", {}) == phys:
+        if prev.get("ckpt") == args.ckpt and prev.get("cond") == args.cond and prev.get("phys", {}) == phys \
+                and prev.get("ref") == args.ref:
             eps = prev["episodes"]
             print(f"resuming: {len(eps)} episodes already done")
     done_seeds = {e["seed"] for e in eps}
-    jobs = [(args.ckpt, args.seed0 + i, args.cond, args.threads, phys) for i in range(args.episodes)
+    jobs = [(args.ckpt, args.seed0 + i, args.cond, args.threads, phys, args.ref) for i in range(args.episodes)
             if args.seed0 + i not in done_seeds]
     with mp.get_context("spawn").Pool(args.workers, maxtasksperchild=1) as pool:
         for r in pool.imap_unordered(run_episode, jobs):
             eps.append(r)
             print(f"[{len(eps)}/{args.episodes}] seed {r['seed']}: {r['reason']} after {r['steps']} steps, "
                   f"successes {r['successes']}, min goal dist {r['min_goal_dist']:.3f} m ({r['wall_s']:.0f}s)", flush=True)
-            args.out.write_text(json.dumps({"ckpt": args.ckpt, "cond": args.cond, "phys": phys, "episodes": eps}, indent=1))
+            args.out.write_text(json.dumps({"ckpt": args.ckpt, "cond": args.cond, "phys": phys, "ref": args.ref, "episodes": eps}, indent=1))
     valid = [e for e in eps if e["steps"] >= MIN_STEPS or e["successes"] >= 2]
     valid = [e for e in valid if e["reason"] != "max_steps"]
     sr = sum(e["successes"] >= 2 for e in valid) / max(len(valid), 1)
-    summary = {"ckpt": args.ckpt, "cond": args.cond, "phys": phys, "n_valid": len(valid), "n_total": len(eps),
+    summary = {"ckpt": args.ckpt, "cond": args.cond, "phys": phys, "ref": args.ref, "n_valid": len(valid), "n_total": len(eps),
                "success_rate": sr, "mean_goal_ratio": sum(e["successes"] / 2 for e in valid) / max(len(valid), 1),
                "episodes": sorted(eps, key=lambda e: e["seed"])}
     args.out.write_text(json.dumps(summary, indent=1))

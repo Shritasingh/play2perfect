@@ -307,6 +307,28 @@ class PegInsertEnv:
         self.obs_queue, self.act_queue, self.obj_queue = None, None, None
         return self._observe()
 
+    def reset_to(self, robot_q, peg_pos, peg_quat_xyzw, hole_pos, goal_noise):
+        """Reset to a given start (e.g. a start state recorded in Isaac) instead of sampling one.
+        robot_q in canonical order; the joint targets start at robot_q, velocities at 0, as in Isaac."""
+        self.hole_pos = np.asarray(hole_pos, float)
+        for a in self.hole:
+            a.set_root_transform(_tf(self.hole_pos))
+        robot_q = np.asarray(robot_q, float)
+        self.robot.set_articulated_pose_from_joints(robot_q[self.sd_from_canon].tolist())
+        self.robot.set_articulated_joint_velocities([0.0] * 29)
+        self.targets = robot_q.copy()
+        self.robot.set_articulated_target_pose(self.targets[self.sd_from_canon].tolist())
+        self._q_prev = {}
+        q0 = np.asarray(peg_quat_xyzw, float)
+        self.peg.set_root_transform(_tf(np.asarray(peg_pos, float), q0))
+        self.peg.set_velocity([0.0, 0.0, 0.0], [0.0, 0.0, 0.0])
+        self._q_prev["peg"] = q0
+        self.goal_noise = np.asarray(goal_noise, float)
+        self.successes, self.near_goal_steps, self.ep_len, self.total_steps = 0, 0, 0, 0
+        self._set_goal()
+        self.obs_queue, self.act_queue, self.obj_queue = None, None, None
+        return self._observe()
+
     def _set_goal(self):
         self.goal_pos = self.hole_pos + GOALS_REL[min(self.successes, 1)]
         self.goal_R = quat_to_mat(GOAL_QUAT_XYZW)
