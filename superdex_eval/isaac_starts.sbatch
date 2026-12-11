@@ -28,7 +28,7 @@ WORKERS=$(( SLURM_CPUS_PER_TASK / 2 ))
 export TMPDIR=/home/pdjadhav/16831/cache/tmp; mkdir -p "$TMPDIR"
 cd "$REPO"
 echo "host=$(hostname) cond=$COND workers=$WORKERS"
-for p in released bptt32 hist12; do
+for p in ${POLICIES:-released bptt32 hist12}; do
   f="$D/${p}_${COND}.json"
   if [ -f "$f" ] && grep -q '"success_rate"' "$f"; then echo "skip $p (done)"; continue; fi
   echo "=== $p"
