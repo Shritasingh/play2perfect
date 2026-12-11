@@ -14,6 +14,7 @@ Physics choices that cannot be copied 1:1 from PhysX are listed in PHYSICS below
 
 from __future__ import annotations
 
+import os
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from pathlib import Path
@@ -79,6 +80,47 @@ class PhysicsCfg:
     smoothing: float = 0.0005       # SuperDex default 5 mm
     friction: float = 0.5
     fingertip_friction: float = 1.5
+    # ablation switches (defaults = the setup the zero-shot eval used)
+    substeps: int = 2               # physics steps per 60 Hz policy step (2 -> 120 Hz, as Isaac)
+    hull: bool = False              # robot links collide as convex hulls of their meshes (as PhysX / MuJoCo)
+    hole_widen: float = 0.0         # extra hole clearance per side, m (see hole_boxes)
+
+
+def hole_boxes(widen: float = 0.0):
+    """HOLE_BOXES with each wall moved out by `widen` m: clearance per side becomes 0.5 mm + widen.
+    (Cavity 21 x 31 mm, peg section 20 x 30 mm.) The y walls grow in x so the corners stay closed."""
+    base, xw1, xw2, yw1, yw2 = HOLE_BOXES
+    out = [base]
+    for (s, c), k in ((xw1, 1), (xw2, -1)):
+        out.append((s, (c[0] + k * widen, c[1], c[2])))
+    for (s, c), k in ((yw1, 1), (yw2, -1)):
+        out.append(((s[0] + 2 * widen, s[1], s[2]), (c[0], c[1] + k * widen, c[2])))
+    return out
+
+
+HULL_CACHE = Path.home() / "16831/cache/superdex_hulls"
+
+
+def _hull_file(shape_file: str) -> str:
+    """Path of an STL holding the convex hull of `shape_file` (written once, then reused). The bot
+    builder loads link shapes from `shape_file`, so the hull has to be a file, not a ShapeHandle."""
+    import trimesh
+    from scipy.spatial import ConvexHull
+    src = Path(shape_file)
+    out = HULL_CACHE / f"{src.parent.name}__{src.stem}_hull.stl"
+    if not out.exists():
+        out.parent.mkdir(parents=True, exist_ok=True)
+        v = trimesh.load(src, force="mesh").vertices
+        # scipy's simplices form a closed surface; trimesh.convex_hull drops faces on some of these meshes,
+        # and SuperDex then warns that the collider is open
+        h = trimesh.Trimesh(v, ConvexHull(v).simplices, process=True)
+        h.remove_unreferenced_vertices()
+        h.fix_normals()
+        assert h.is_watertight, f"hull of {src} is not closed"
+        tmp = out.with_suffix(f".{os.getpid()}.tmp.stl")
+        h.export(tmp)
+        os.replace(tmp, out)
+    return str(out)
 
 
 def _box_mesh(size, centre=(0, 0, 0)):
@@ -146,6 +188,8 @@ class PegInsertEnv:
         self.rng = np.random.default_rng(seed)
         self.obs_delay_max, self.action_delay_max = obs_delay_max, action_delay_max
         self.sensor_dr = sensor_dr
+        # object-pose DR (delay_max, xyz noise std [m], rotation noise [deg]); True = training values
+        self.obj_dr = (10, 0.01, 5.0) if sensor_dr is True else (tuple(sensor_dr) if sensor_dr else None)
         self.phys = physics or PhysicsCfg()
         self.lo, self.hi, self.effort = urdf_limits()
         if not getattr(PegInsertEnv, "_initialized", False):
@@ -171,6 +215,8 @@ class PegInsertEnv:
         prefab.joints[0].type = sdp.ArticulatedJointType.HARD
         prefab.world_from_root = _tf((0.0, 0.8, 0.0))
         for link in prefab.links:
+            if self.phys.hull and link.shape_file:
+                link.shape_file = _hull_file(link.shape_file)
             link.has_gravity = False                                   # Isaac: robot gravity disabled
             link.layer = "robot"
             link.contact = self._contact(self.phys.fingertip_friction if link.name in FINGERTIP_FRICTION_LINKS
@@ -214,7 +260,7 @@ class PegInsertEnv:
         self.hole = [self.scene.create_rigid_actor(name=f"hole_{i}", shape=_tri_shape(*_box_mesh(s, ctr)),
                                                    world_from_local=_tf((0, 0, TABLE_TOP)), is_static=True,
                                                    contact=self._contact(self.phys.friction))
-                     for i, (s, ctr) in enumerate(HOLE_BOXES)]
+                     for i, (s, ctr) in enumerate(hole_boxes(self.phys.hole_widen))]
         self.peg = self.scene.create_rigid_actor(name="peg", shape=_tri_shape(*_lpeg_mesh()),
                                                  world_from_local=_tf((0, 0, 1.0)), contact=c,
                                                  mass=PEG_MASS, center_of_mass=list(PEG_COM))
@@ -279,7 +325,7 @@ class PegInsertEnv:
             tips.append(np.asarray(t.translation) + quat_to_mat(t.rotation) @ PAD_OFFSET - palm)
         po, qo = self._pose(self.peg, "peg")
         if self.sensor_dr:
-            po, qo = self._noisy_object(po, qo)
+            po, qo = self._noisy_object(po, qo, *self.obj_dr)
             v = v + self.rng.normal(0.0, 0.1, v.shape)
         Ro = quat_to_mat(qo)
         kp_obj = self._keypoints(po, Ro, OBS_KP_HALF)
@@ -336,8 +382,8 @@ class PegInsertEnv:
         hand = np.clip(0.1 * hand_raw + 0.9 * prev[7:], lo[7:], hi[7:])
         self.targets = np.concatenate([arm, hand])
         self.robot.set_articulated_target_pose(self.targets[self.sd_from_canon].tolist())
-        for _ in range(DECIMATION):
-            self.scene.step(PHYSICS_DT)
+        for _ in range(self.phys.substeps):
+            self.scene.step(POLICY_DT / self.phys.substeps)
         self.ep_len += 1
         self.total_steps += 1
 
