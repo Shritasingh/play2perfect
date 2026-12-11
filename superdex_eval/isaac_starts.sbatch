@@ -26,15 +26,17 @@ declare -A CKPT=(
   [hist12]=$BK/0_hist12_tight_insertion_s42_long/final_model.pth
 )
 COND=${COND:?set COND}
+EPISODES=${EPISODES:-1024}   # first EPISODES Isaac starts (ids 0..EPISODES-1); raising it later resumes the same file
 WORKERS=$(( SLURM_CPUS_PER_TASK / 2 ))
 export TMPDIR=/home/pdjadhav/16831/cache/tmp; mkdir -p "$TMPDIR"
 cd "$REPO"
 echo "host=$(hostname) cond=$COND workers=$WORKERS"
 for p in ${POLICIES:-released bptt32 hist12}; do
   f="$D/${p}_${COND}.json"
-  if [ -f "$f" ] && grep -q '"success_rate"' "$f"; then echo "skip $p (done)"; continue; fi
+  if [ -f "$f" ] && "$PY" -c "import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if 'success_rate' in d and d['n_total'] >= int(sys.argv[2]) else 1)" "$f" "$EPISODES"; then
+    echo "skip $p (done)"; continue; fi
   echo "=== $p"
-  "$PY" superdex_eval/run_eval.py --ckpt "${CKPT[$p]}" --cond "$COND" --ref "$REF" --seed0 0 --episodes 1024 \
+  "$PY" superdex_eval/run_eval.py --ckpt "${CKPT[$p]}" --cond "$COND" --ref "$REF" --seed0 0 --episodes "$EPISODES" \
     --workers "$WORKERS" --threads 2 --out "$f" 2>&1 \
     | grep --line-buffered -vE "WARN|SDF sign|closed surface|open boundar|collider mesh|^\s*$" \
     | grep --line-buffered -E "SUCCESS|resuming|Error|Traceback|\[[0-9]+00/" || true
