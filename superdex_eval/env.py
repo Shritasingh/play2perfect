@@ -76,10 +76,17 @@ class PhysicsCfg:
     """Contact settings. Isaac: contact offset 2 mm, rest offset 0 (bodies may touch), friction
     0.5 (fingertips 1.5), averaged; SuperDex: penalty contact that starts at `threshold` and ramps
     over 2 * `smoothing`, friction combined by geometric mean."""
-    threshold: float = 0.0          # SuperDex default 1 mm would leave no room in the 0.5 mm clearance
-    smoothing: float = 0.0005       # SuperDex default 5 mm
+    # "clear" contact (sim2sim branch): penalty starts 0.1 mm out and ramps over 2 x 0.05 mm, well inside
+    # the hole's 0.5 mm clearance. (Coarse-mesh setup: threshold 0, smoothing 0.5 mm.)
+    threshold: float = 0.0001
+    smoothing: float = 0.00005
     friction: float = 0.5
     fingertip_friction: float = 1.5
+    # dense meshes (sim2sim branch): SuperDex samples 3 contact points per triangle, so a 12-triangle box
+    # leaves the hole rim room to slide between samples. Peg and hole faces are split into triangles with
+    # edges <= mesh_edge; the table (only touched by the peg's dense samples) <= table_edge. 0 = coarse.
+    mesh_edge: float = 0.002
+    table_edge: float = 0.02
     # ablation switches (defaults = the setup the zero-shot eval used)
     substeps: int = 2               # physics steps per 60 Hz policy step (2 -> 120 Hz, as Isaac)
     hull: bool = False              # robot links collide as convex hulls of their meshes (as PhysX / MuJoCo)
@@ -142,6 +149,59 @@ def _lpeg_mesh():
         j = (i + 1) % n
         f += [[i, j, j + n], [i, j + n, i + n]]
     return v, np.array(f)
+
+
+def _axis_grid(breaks, edge):
+    """Sorted coordinates containing every break, with gaps <= edge."""
+    out = [breaks[0]]
+    for lo, hi in zip(breaks[:-1], breaks[1:]):
+        out += list(np.linspace(lo, hi, max(1, int(np.ceil((hi - lo) / edge - 1e-9))) + 1)[1:])
+    return np.array(out)
+
+
+def _grid_surface(boxes, edge):
+    """Closed tri-mesh of the union of axis-aligned boxes [(size, centre)], every face gridded at spacing
+    <= edge (as box_mesh on the sim2sim branch). Built as the boundary of a cell grid whose lines include
+    every box face, so neighbouring faces share vertices and the mesh is watertight."""
+    import trimesh
+    lo = [np.asarray(c, float) - np.asarray(sz, float) / 2 for sz, c in boxes]
+    hi = [np.asarray(c, float) + np.asarray(sz, float) / 2 for sz, c in boxes]
+    g = [_axis_grid(sorted({round(float(x[k]), 9) for x in lo + hi}), edge) for k in range(3)]
+    ctr = [(gk[:-1] + gk[1:]) / 2 for gk in g]
+    C = np.stack(np.meshgrid(*ctr, indexing="ij"), -1)
+    occ = np.zeros(C.shape[:3], bool)
+    for l, h in zip(lo, hi):
+        occ |= np.all((C > l) & (C < h), -1)
+    pad = np.pad(occ, 1)
+    V, F = [], []
+    for ax in range(3):
+        u, w = [k for k in range(3) if k != ax]
+        for sgn in (1, -1):
+            nb = np.roll(pad, -sgn, ax)[1:-1, 1:-1, 1:-1]
+            for i, j, k in np.argwhere(occ & ~nb):
+                idx = [i, j, k]
+                fixed = g[ax][idx[ax] + (1 if sgn > 0 else 0)]
+                quad = []
+                for du, dw in ((0, 0), (1, 0), (1, 1), (0, 1)):
+                    pt = [0.0, 0.0, 0.0]
+                    pt[ax], pt[u], pt[w] = fixed, g[u][idx[u] + du], g[w][idx[w] + dw]
+                    quad.append(pt)
+                n = len(V)
+                V += quad
+                F += [[n, n + 1, n + 2], [n, n + 2, n + 3]]
+    m = trimesh.Trimesh(np.array(V), np.array(F), process=True)  # merges shared vertices
+    trimesh.repair.fix_normals(m)
+    assert m.is_watertight and m.volume > 0, "grid surface is not closed"
+    return m.vertices, m.faces
+
+
+# L-peg as boxes (same solid as _lpeg_mesh): bar 0.25 x 0.03 x 0.02 at origin + tab 0.02 x 0.05 x 0.02
+LPEG_BOXES = [((0.25, 0.03, 0.02), (0.0, 0.0, 0.0)), ((0.02, 0.05, 0.02), (0.115, 0.04, 0.0))]
+
+
+def _mesh(boxes, edge, coarse):
+    """Dense gridded mesh of `boxes` if edge > 0, else the original coarse mesh `coarse`."""
+    return _grid_surface(boxes, edge) if edge > 0 else coarse
 
 
 def _tri_shape(v, f):
@@ -254,14 +314,14 @@ class PegInsertEnv:
         self.tips = [by_name[f"kuka_sharpa/{n}"] for n in FINGERTIP_LINKS]
 
         c = self._contact(self.phys.friction)
-        self.table = self.scene.create_rigid_actor(name="table", shape=_tri_shape(*_box_mesh(TABLE_SIZE)),
+        self.table = self.scene.create_rigid_actor(name="table", shape=_tri_shape(*_mesh([(TABLE_SIZE, (0, 0, 0))], self.phys.table_edge, _box_mesh(TABLE_SIZE))),
                                                    world_from_local=_tf((0, 0, TABLE_Z)), is_static=True, contact=c)
         # Hole: 5 boxes; dynamic-but-pinned is not needed, the hole only moves at reset (kinematic in Isaac).
-        self.hole = [self.scene.create_rigid_actor(name=f"hole_{i}", shape=_tri_shape(*_box_mesh(s, ctr)),
+        self.hole = [self.scene.create_rigid_actor(name=f"hole_{i}", shape=_tri_shape(*_mesh([(s, ctr)], self.phys.mesh_edge, _box_mesh(s, ctr))),
                                                    world_from_local=_tf((0, 0, TABLE_TOP)), is_static=True,
                                                    contact=self._contact(self.phys.friction))
                      for i, (s, ctr) in enumerate(hole_boxes(self.phys.hole_widen))]
-        self.peg = self.scene.create_rigid_actor(name="peg", shape=_tri_shape(*_lpeg_mesh()),
+        self.peg = self.scene.create_rigid_actor(name="peg", shape=_tri_shape(*_mesh(LPEG_BOXES, self.phys.mesh_edge, _lpeg_mesh())),
                                                  world_from_local=_tf((0, 0, 1.0)), contact=c,
                                                  mass=PEG_MASS, center_of_mass=list(PEG_COM))
         try:
